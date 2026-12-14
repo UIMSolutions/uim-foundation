@@ -10,3 +10,7 @@ auto positive = Specification!int((int x) => x > 0);
 auto even = Specification!int((int x) => x % 2 == 0);
 assert(positive.andAlso(even).isSatisfiedBy(4));
 ```
+
+## Advanced patterns
+
+Observer provides synchronous local snapshot delivery in subscription order, fail-fast on exceptions. Command and CommandQueue provide explicit invocation and partial-progress batch execution; no automatic retry or undo. HandlerChain selects first accepting handler, with unchanged output on failure. StateMachine uses typed enum states/events and explicit transitions. Lifecycle manages start/stop and failed states. All require external synchronization if shared. See [Advanced OOP patterns 0.1](../docs/architecture/oop-advanced-specification-0.1.md).
