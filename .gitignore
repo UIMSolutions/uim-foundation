@@ -15,4 +15,8 @@
 *.lst
 docs.json
 __dummy.html
-/docs/generated/
+docs/
+
+# Code coverage
+*.lst
+.yamlink/
