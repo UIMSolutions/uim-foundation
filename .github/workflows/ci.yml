@@ -24,6 +24,8 @@ jobs:
           dub test --compiler="$DC"
           dub build :core --compiler="$DC"
           dub test :core --compiler="$DC"
+          dub build :collections --compiler="$DC"
+          dub test :collections --compiler="$DC"
   architecture:
     runs-on: ubuntu-latest
     steps:
