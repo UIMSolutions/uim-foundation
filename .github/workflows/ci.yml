@@ -36,6 +36,8 @@ jobs:
           dub test :oop --compiler="$DC"
           dub build :json --compiler="$DC"
           dub test :json --compiler="$DC"
+          dub build :xml --compiler="$DC"
+          dub test :xml --compiler="$DC"
   architecture:
     runs-on: ubuntu-latest
     steps:

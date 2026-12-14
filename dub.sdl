@@ -27,3 +27,6 @@ subPackage "oop"
 
 dependency ":json" version="*"
 subPackage "json"
+
+dependency ":xml" version="*"
+subPackage "xml"
