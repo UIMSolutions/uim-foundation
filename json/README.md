@@ -13,3 +13,7 @@ JSON Pointer string form, six JSON Patch operations and Merge Patch. Patches ret
 ## Schema validation
 
 `validateSchema(instance, schema)` returns Foundation ValidationResult with JSON Pointer paths. Explicit supported subset; unknown keywords and invalid schemas throw. See [Schema subset 0.1](../docs/architecture/json-schema-specification-0.1.md). No full draft compliance or untrusted schema guarantee.
+
+## Schema generation
+
+`generateSchema!T()` derives a schema from opt-in JSON DTOs, with six constraint UDAs. Generated schemas use the existing validator subset. Decimal and identifier strings receive structural constraints only; decoding remains mandatory. See [Schema Generation 0.1](../docs/architecture/json-schema-generation-0.1.md).
