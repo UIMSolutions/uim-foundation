@@ -1,5 +1,9 @@
 # uim-foundation:types
 
-Experimental portable types. No external dependencies. Geographic calculations use a spherical Earth approximation and degrees/meters, not ellipsoidal geodesy; altitude is not included in distance. Public coordinate fields can hold invalid values; validate first. Colors provide RGBA, RGBA8 and HSVA conversion; nonfinite hue and NaN channels normalize to zero. Time uses Phobos SysTime, explicit UTC for Unix seconds; ISO input without zone follows Phobos local-time behavior. JSON adapters excluded. Decimal, money, quantities and checked nanosecond timestamps are not implemented.
+Experimental portable types. No external dependencies. Geographic calculations use a spherical Earth approximation and degrees/meters, not ellipsoidal geodesy; altitude is not included in distance. Public coordinate fields can hold invalid values; validate first. Colors provide RGBA, RGBA8 and HSVA conversion; nonfinite hue and NaN channels normalize to zero. Time uses Phobos SysTime, explicit UTC for Unix seconds; ISO input without zone follows Phobos local-time behavior. JSON adapters excluded. Money, quantities and checked nanosecond timestamps are not implemented.
 
 Build/test: `dub build :types --compiler=ldc2`, `dub test :types --compiler=ldc2`.
+
+## Numeric types
+
+`FixedDecimal!Scale`, `Decimal` (scale 6), `RoundingMode`, `DecimalException`, and `NumericRange!T` are experimental. See [Decimal Specification 0.1](../docs/architecture/decimal-specification-0.1.md). Exact fixed-point arithmetic with checked final coefficients and explicit rounding for multiply/divide/rescale; no binary float conversion.

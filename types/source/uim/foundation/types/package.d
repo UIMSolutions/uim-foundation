@@ -6,3 +6,6 @@ public import uim.foundation.types.geographic.circle : GeoCircle, GeoCircleF, Ge
 public import uim.foundation.types.colors.rgba : RGBAColor, RGBAfColor, RGBAdColor;
 public import uim.foundation.types.colors.rgba8 : RGBA8Color;
 public import uim.foundation.types.colors.hsva : HSVAColor, HSVAColorf, HSVAColord;
+
+public import uim.foundation.types.numeric.decimal : FixedDecimal, Decimal, RoundingMode, DecimalException;
+public import uim.foundation.types.numeric.range : NumericRange;
