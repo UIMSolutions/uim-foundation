@@ -30,7 +30,7 @@ struct Result(T) if (!is(T == void) && __traits(compiles, { T value = T.init; T 
     T value() { enforce(isSuccess(), "Result has no success value"); return data; }
     ErrorInfo error() const { enforce(isFailure(), "Result has no failure value"); return problem; }
     /// Callback exceptions propagate. A failure is forwarded without calling the callback.
-    auto map(alias transform)() {
+    auto map(F)(F transform) {
         alias U = typeof(transform(data));
         enforce(status != ResultState.uninitialized, "Uninitialized result");
         if (isFailure()) return Result!U.failure(problem);
@@ -61,8 +61,14 @@ unittest {
     assert(unset.state == ResultState.uninitialized && !unset.isSuccess && !unset.isFailure);
     assertThrown(unset.value());
     assertThrown(Result!int.failure(ErrorInfo.init));
-    assert(ok.map!(x => x + 1)().value == 1);
-    assert(bad.map!(x => x + 1)().isFailure);
+    assert(ok.map((int x) => x + 1).value == 1);
+    assert(bad.map((int x) => x + 1).isFailure);
+    int calls = 0;
+    auto increment = (int x) { ++calls; return x + 2; };
+    assert(ok.map(increment).value == 2 && calls == 1);
+    assert(bad.map(increment).isFailure && calls == 1);
+    assertThrown(unset.map(increment));
+    assert(calls == 1);
     assert(UnitResult.success().isSuccess);
     assert(UnitResult.failure(error).isFailure);
 }
