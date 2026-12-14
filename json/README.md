@@ -9,3 +9,7 @@ See [Mapping Specification 0.1](../docs/architecture/json-mapping-specification-
 ## Document operations
 
 JSON Pointer string form, six JSON Patch operations and Merge Patch. Patches return isolated document copies. Root remove and moving root to a descendant are rejected. Numeric tests operate on Phobos-representable numbers. See [Document Operations Specification](../docs/architecture/json-document-operations-0.1.md). Operation/depth limits are not memory budgets; only use bounded trusted documents or enforce additional application limits.
+
+## Schema validation
+
+`validateSchema(instance, schema)` returns Foundation ValidationResult with JSON Pointer paths. Explicit supported subset; unknown keywords and invalid schemas throw. See [Schema subset 0.1](../docs/architecture/json-schema-specification-0.1.md). No full draft compliance or untrusted schema guarantee.

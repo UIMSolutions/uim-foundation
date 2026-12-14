@@ -8,3 +8,5 @@ public import uim.foundation.json.mapping : JsonObject, JsonIgnore, JsonRequired
 public import uim.foundation.json.pointer : pointerTokens, getPointer, tryPointer;
 public import uim.foundation.json.patch : cloneDocument, jsonEqual, applyPatch;
 public import uim.foundation.json.mergepatch : applyMergePatch;
+
+public import uim.foundation.json.schema : validateSchema;
