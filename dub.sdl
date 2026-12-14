@@ -24,3 +24,6 @@ subPackage "errors"
 
 dependency ":oop" version="*"
 subPackage "oop"
+
+dependency ":json" version="*"
+subPackage "json"
