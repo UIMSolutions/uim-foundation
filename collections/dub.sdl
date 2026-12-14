@@ -1,0 +1,8 @@
+name "collections"
+description "Portable array and collection utilities"
+license "Apache-2.0"
+targetType "library"
+targetName "uim-foundation-collections"
+targetPath "build"
+sourcePaths "source"
+importPaths "source"
