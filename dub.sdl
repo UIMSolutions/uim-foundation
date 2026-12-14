@@ -21,3 +21,6 @@ subPackage "types"
 
 dependency ":errors" version="*"
 subPackage "errors"
+
+dependency ":oop" version="*"
+subPackage "oop"

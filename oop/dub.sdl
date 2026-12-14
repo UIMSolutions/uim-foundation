@@ -1,0 +1,8 @@
+name "oop"
+description "Composable object-oriented design patterns"
+license "Apache-2.0"
+targetType "library"
+targetName "uim-foundation-oop"
+targetPath "build"
+sourcePaths "source"
+importPaths "source"
