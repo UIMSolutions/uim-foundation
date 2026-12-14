@@ -4,3 +4,7 @@ public import uim.foundation.json.codec : parseDocument, serializeDocument, tryP
 public import uim.foundation.json.conversion : encodeDecimal, decodeDecimal, encodeIdentifier, decodeIdentifier, encodeQuantity, decodeQuantity, encodeError;
 
 public import uim.foundation.json.mapping : JsonObject, JsonIgnore, JsonRequired, toJSON, fromJSON;
+
+public import uim.foundation.json.pointer : pointerTokens, getPointer, tryPointer;
+public import uim.foundation.json.patch : cloneDocument, jsonEqual, applyPatch;
+public import uim.foundation.json.mergepatch : applyMergePatch;
