@@ -10,3 +10,5 @@ public import uim.foundation.json.patch : cloneDocument, jsonEqual, applyPatch;
 public import uim.foundation.json.mergepatch : applyMergePatch;
 
 public import uim.foundation.json.schema : validateSchema;
+
+public import uim.foundation.json.schemageneration : generateSchema, MinLength, MaxLength, Minimum, Maximum, MinItems, MaxItems;
