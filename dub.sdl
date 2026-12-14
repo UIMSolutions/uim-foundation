@@ -18,3 +18,6 @@ subPackage "reflection"
 
 dependency ":types" version="*"
 subPackage "types"
+
+dependency ":errors" version="*"
+subPackage "errors"
