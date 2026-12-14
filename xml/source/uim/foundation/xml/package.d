@@ -6,3 +6,5 @@ public import uim.foundation.xml.serializer : escapeXml, serializeXml;
 
 public import uim.foundation.xml.navigation : XmlMatch, findElements, directText;
 public import uim.foundation.xml.builder : XmlBuilder;
+
+public import uim.foundation.xml.mapping : XmlObject, XmlAsAttribute, XmlIgnore, XmlRequired, toXML, fromXML;
