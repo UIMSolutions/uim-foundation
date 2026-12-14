@@ -3,8 +3,7 @@ module uim.foundation.json.schema;
 import std.json : JSONValue, JSONType;
 import std.exception : enforce;
 import std.conv : to;
-import std.utf : byCodePoint;
-import std.range : walkLength;
+import std.utf : validate;
 import std.math : isFinite, trunc;
 import std.algorithm : canFind;
 import std.string : replace;
@@ -94,7 +93,9 @@ private void checkValue(JSONValue value,JSONValue schema,string path,size_t dept
         if(!found)issue(report,path,"enum",maxIssues);
     }
     if(value.type==JSONType.string) {
-        auto length=value.str.byCodePoint.walkLength;
+        validate(value.str);
+        size_t length;
+        foreach(dchar cp; value.str) ++length;
         if(tryMember(schema,"minLength",rule)&&length<countLimit(rule))issue(report,path,"minLength",maxIssues);
         if(tryMember(schema,"maxLength",rule)&&length>countLimit(rule))issue(report,path,"maxLength",maxIssues);
     }
