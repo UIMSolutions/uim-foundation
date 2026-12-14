@@ -12,3 +12,6 @@ subPackage "core"
 
 dependency ":collections" version="*"
 subPackage "collections"
+
+dependency ":reflection" version="*"
+subPackage "reflection"

@@ -1,0 +1,8 @@
+name "reflection"
+description "Portable compile-time reflection and metadata"
+license "Apache-2.0"
+targetType "library"
+targetName "uim-foundation-reflection"
+targetPath "build"
+sourcePaths "source"
+importPaths "source"
