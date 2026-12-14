@@ -1,0 +1,8 @@
+name "core"
+description "Transport-neutral foundation primitives"
+license "Apache-2.0"
+targetType "library"
+targetName "uim-foundation-core"
+targetPath "build"
+sourcePaths "source"
+importPaths "source"

@@ -1,21 +1,18 @@
-# Compiled Object files
+# DUB and compiler artifacts
+.dub/
+**/build/
+**/bin/
 *.o
 *.obj
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Compiled Static libraries
 *.a
 *.lib
-
-# Executables
+*.so
+*.so.*
+*.dylib
+*.dll
 *.exe
-
-# DUB
-.dub
+*-test-*
+*.lst
 docs.json
 __dummy.html
 docs/
