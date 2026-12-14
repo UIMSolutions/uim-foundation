@@ -11,3 +11,7 @@ Build/test: `dub build :types --compiler=ldc2`, `dub test :types --compiler=ldc2
 ## Quantities and units
 
 `Quantity!Meter.parse("1500").convert!Kilometer(RoundingMode.halfEven)` yields 1.500000 km. Same-dimension explicit conversions and same-unit arithmetic only. See [Quantity and Units Specification 0.1](../docs/architecture/quantity-units-specification-0.1.md).
+
+## Extended value types
+
+Strong UUID Identifier tags, signed Percentage points, exact Ratio factors, absolute decimal Tolerance, NonEmptyString, Positive and NonNegative. Identifier, NonEmptyString and Positive default to explicit unassigned states; access rejects them. NonNegative and Tolerance default to zero. See [Value Types Specification 0.1](../docs/architecture/value-types-specification-0.1.md).
