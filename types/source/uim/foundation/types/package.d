@@ -9,3 +9,5 @@ public import uim.foundation.types.colors.hsva : HSVAColor, HSVAColorf, HSVAColo
 
 public import uim.foundation.types.numeric.decimal : FixedDecimal, Decimal, RoundingMode, DecimalException;
 public import uim.foundation.types.numeric.range : NumericRange;
+
+public import uim.foundation.types.units : Dimension, Unit, isUnit, Meter, Kilometer, Centimeter, Millimeter, Kilogram, Gram, Tonne, Second, Minute, Hour, Liter, Milliliter, CubicMeter, Piece, Quantity;

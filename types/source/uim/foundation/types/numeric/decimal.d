@@ -122,6 +122,11 @@ struct FixedDecimal(uint Scale) if (Scale <= 18) {
         return fromRaw(checkedLong(roundedDivide(BigInt(coefficient) * power10(Scale),
             BigInt(other.coefficient), mode)));
     }
+    /// Multiply by an exact rational factor, rounding once at the final scale.
+    FixedDecimal multiplyRatio(long numerator, long denominator, RoundingMode mode) const {
+        return fromRaw(checkedLong(roundedDivide(BigInt(coefficient) * numerator,
+            BigInt(denominator), mode)));
+    }
     FixedDecimal!Target rescale(uint Target)(RoundingMode mode) const if (Target <= 18) {
         static if (Target >= Scale)
             return FixedDecimal!Target.fromRaw(checkedLong(BigInt(coefficient) * power10(Target - Scale)));
