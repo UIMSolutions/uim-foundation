@@ -3,13 +3,16 @@ module uim.foundation.json.pointer;
 import std.json : JSONValue, JSONType;
 import std.exception : enforce;
 import std.conv : to;
-import std.array : split;
 
 string[] pointerTokens(string path, size_t maxTokens=64) {
     if(path.length==0)return [];
     enforce(path[0]=='/',"Invalid JSON pointer");
     string[] result;
-    foreach(raw;path[1..$].split("/")) {
+    size_t start=1;
+    for(size_t end=1;end<=path.length;++end) {
+        if(end<path.length && path[end]!='/')continue;
+        auto raw=path[start..end];
+        start=end+1;
         enforce(result.length<maxTokens,"Pointer depth exceeded");
         string token;
         for(size_t i=0;i<raw.length;++i) {
@@ -58,6 +61,9 @@ unittest {
     import std.exception : assertThrown;
     auto doc=parseJSON(`{"a/b":{"~key":[null,3]},"":1,"~1":2}`);
     assert(getPointer(doc,"/a~1b/~0key/1").integer==3);
+    assert(pointerTokens("/")==[""]);
+    assert(pointerTokens("//")==["",""]);
+    assert(pointerTokens("/a/")==["a",""]);
     assert(getPointer(doc,"/").integer==1);
     assert(getPointer(doc,"/~01").integer==2);
     assert(getPointer(doc,"")==doc);
