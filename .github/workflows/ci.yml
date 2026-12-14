@@ -28,6 +28,8 @@ jobs:
           dub test :collections --compiler="$DC"
           dub build :reflection --compiler="$DC"
           dub test :reflection --compiler="$DC"
+          dub build :types --compiler="$DC"
+          dub test :types --compiler="$DC"
   architecture:
     runs-on: ubuntu-latest
     steps:
