@@ -4,12 +4,13 @@ module uim.foundation.types.numeric.decimal;
 import std.bigint : BigInt;
 import std.conv : to;
 import std.exception : enforce;
-import std.algorithm : canFind;
 
 enum RoundingMode { towardZero, awayFromZero, floor, ceiling, halfUp, halfEven }
 
 class DecimalException : Exception {
-    this(string message) { super(message); }
+    this(string message, string file = __FILE__, size_t line = __LINE__) {
+        super(message, file, line);
+    }
 }
 
 private BigInt power10(uint exponent) {
@@ -21,7 +22,7 @@ private BigInt power10(uint exponent) {
 private long checkedLong(BigInt value) {
     enforce!DecimalException(value >= BigInt(long.min) && value <= BigInt(long.max),
         "Decimal coefficient overflow");
-    return value.toLong();
+    return value.to!long;
 }
 
 private BigInt roundedDivide(BigInt numerator, BigInt denominator, RoundingMode mode) {
@@ -92,7 +93,7 @@ struct FixedDecimal(uint Scale) if (Scale <= 18) {
         // BigInt handles the magnitude of long.min safely.
         BigInt magnitude = coefficient;
         if (magnitude < 0) magnitude = -magnitude;
-        string digits = magnitude.toString();
+        string digits = magnitude.to!string;
         static if (Scale > 0) {
             while (digits.length <= Scale) digits = "0" ~ digits;
             digits = digits[0 .. $ - Scale] ~ "." ~ digits[$ - Scale .. $];
