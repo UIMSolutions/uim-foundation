@@ -4,6 +4,7 @@ module uim.foundation.json.schemageneration;
 import std.json : JSONValue, JSONType;
 import std.traits : isIntegral, isFloatingPoint, isDynamicArray, isAssociativeArray, KeyType, ValueType, isInstanceOf, EnumMembers;
 import std.conv : to;
+import std.meta;
 import std.exception : enforce;
 import uim.foundation.reflection : fieldNames, hasUDA, attributesOf, getUDAValue, FieldName;
 import uim.foundation.types : FixedDecimal, Identifier, Quantity;
@@ -26,49 +27,22 @@ private void addBounds(F)(ref JSONValue schema) {
         schema.object["maximum"]=JSONValue(cast(long)F.max);
     }
 }
-private void applyConstraint(alias member, Attr, string keyword, string expected)(ref JSONValue schema) {
-    static if (hasUDA!(member,Attr)) {
-        static assert(attributesOf!(member,Attr).length==1,"Duplicate schema constraint");
-        enum bound=attributesOf!(member,Attr)[0].value;
-        enforce(schema.object["type"].str==expected,"Constraint incompatible with field wire type");
-        static if (is(Attr==Minimum)||is(Attr==Maximum)) {
-            static assert(bound>=-9007199254740991L && bound<=9007199254740991L,
-                "Bound exceeds validator integer comparison range");
-            auto existing=keyword in schema.object;
-            if(existing !is null) {
-                auto old=existing.integer;
-                static if(keyword=="minimum")
-                    schema.object[keyword]=JSONValue(bound>old?bound:old);
-                else
-                    schema.object[keyword]=JSONValue(bound<old?bound:old);
-            } else schema.object[keyword]=JSONValue(bound);
-        } else schema.object[keyword]=JSONValue(bound);
+private void applyConstraint(ref JSONValue schema,string keyword,string expected,long bound) {
+    enforce(schema.object["type"].str==expected,"Constraint incompatible with field wire type");
+    auto existing=keyword in schema.object;
+    if(existing !is null) {
+        auto old=existing.integer;
+        if(keyword=="minimum")bound=bound>old?bound:old;
+        else if(keyword=="maximum")bound=bound<old?bound:old;
     }
+    schema.object[keyword]=JSONValue(bound);
 }
-private void constraints(alias member)(ref JSONValue schema) {
-    applyConstraint!(member,MinLength,"minLength","string")(schema);
-    applyConstraint!(member,MaxLength,"maxLength","string")(schema);
-    applyConstraint!(member,MinItems,"minItems","array")(schema);
-    applyConstraint!(member,MaxItems,"maxItems","array")(schema);
-    static if(hasUDA!(member,Minimum)||hasUDA!(member,Maximum)) {
-        if(schema.object["type"].str=="integer") {
-            applyConstraint!(member,Minimum,"minimum","integer")(schema);
-            applyConstraint!(member,Maximum,"maximum","integer")(schema);
-        } else {
-            applyConstraint!(member,Minimum,"minimum","number")(schema);
-            applyConstraint!(member,Maximum,"maximum","number")(schema);
-        }
-    }
-    foreach(pair; [["minLength","maxLength"],["minItems","maxItems"]]) {
+private void checkConstraints(ref JSONValue schema) {
+    foreach(pair; [["minLength","maxLength"],["minItems","maxItems"],["minimum","maximum"]]) {
         auto lo=pair[0] in schema.object, hi=pair[1] in schema.object;
-        if(lo !is null && hi !is null) {
-            auto a=lo.type==JSONType.uinteger?lo.uinteger:cast(ulong)lo.integer;
-            auto b=hi.type==JSONType.uinteger?hi.uinteger:cast(ulong)hi.integer;
-            enforce(a<=b,"Contradictory schema lengths");
-        }
+        if(lo !is null && hi !is null)
+            enforce(lo.integer<=hi.integer,"Contradictory schema bounds");
     }
-    auto lo= "minimum" in schema.object, hi="maximum" in schema.object;
-    if(lo !is null && hi !is null)enforce(lo.integer<=hi.integer,"Contradictory numeric bounds");
 }
 /// Generates only keywords understood by validateSchema; schema is not a
 /// replacement for checked decoding or domain validation.
@@ -113,7 +87,27 @@ private JSONValue generate(T)(size_t depth) {
                 enum key=getUDAValue!(member,FieldName,name);
                 enforce((key in properties) is null,"Duplicate mapped field");
                 auto child=generate!(typeof(__traits(getMember,T.init,name)))(depth-1);
-                constraints!member(child);
+                static foreach(Attr; std.meta.AliasSeq!(MinLength,MaxLength,Minimum,Maximum,MinItems,MaxItems)) {{
+                    static if(hasUDA!(member,Attr)) {
+                        static assert(attributesOf!(member,Attr).length==1,"Duplicate schema constraint");
+                        enum raw=attributesOf!(member,Attr)[0].value;
+                        static if(is(Attr==Minimum)||is(Attr==Maximum)) {
+                            static assert(raw>=-9007199254740991L && raw<=9007199254740991L,
+                                "Bound exceeds validator integer comparison range");
+                            auto kind=child.object["type"].str;
+                            enforce(kind=="integer"||kind=="number","Numeric constraint on nonnumeric field");
+                            static if(is(Attr==Minimum)) applyConstraint(child,"minimum",kind,raw);
+                            else applyConstraint(child,"maximum",kind,raw);
+                        } else {
+                            static assert(raw<=long.max,"Length constraint exceeds supported range");
+                            static if(is(Attr==MinLength)) applyConstraint(child,"minLength","string",cast(long)raw);
+                            else static if(is(Attr==MaxLength)) applyConstraint(child,"maxLength","string",cast(long)raw);
+                            else static if(is(Attr==MinItems)) applyConstraint(child,"minItems","array",cast(long)raw);
+                            else applyConstraint(child,"maxItems","array",cast(long)raw);
+                        }
+                    }
+                }}
+                checkConstraints(child);
                 properties[key]=child;
                 static if(hasUDA!(member,JsonRequired))required~=JSONValue(key);
             }
