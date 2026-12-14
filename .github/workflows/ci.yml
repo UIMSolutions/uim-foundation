@@ -34,6 +34,8 @@ jobs:
           dub test :errors --compiler="$DC"
           dub build :oop --compiler="$DC"
           dub test :oop --compiler="$DC"
+          dub build :json --compiler="$DC"
+          dub test :json --compiler="$DC"
   architecture:
     runs-on: ubuntu-latest
     steps:
