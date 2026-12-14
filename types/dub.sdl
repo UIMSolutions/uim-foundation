@@ -1,0 +1,8 @@
+name "types"
+description "Portable geographic, color and time value types"
+license "Apache-2.0"
+targetType "library"
+targetName "uim-foundation-types"
+targetPath "build"
+sourcePaths "source"
+importPaths "source"

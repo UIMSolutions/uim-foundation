@@ -15,3 +15,6 @@ subPackage "collections"
 
 dependency ":reflection" version="*"
 subPackage "reflection"
+
+dependency ":types" version="*"
+subPackage "types"
