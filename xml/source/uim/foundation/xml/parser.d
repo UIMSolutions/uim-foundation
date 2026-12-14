@@ -3,7 +3,7 @@ module uim.foundation.xml.parser;
 import uim.foundation.xml.model;
 import std.exception : enforce;
 import std.utf : validate;
-import std.string : startsWith;
+import std.string : startsWith, indexOf, replace, toLower;
 import std.array : appender;
 import std.conv : to;
 
@@ -79,6 +79,39 @@ private struct Reader {
         }
         auto result=output.data;checkCharacters(result);return result;
     }
+    string delimited(string start,string end) {
+        expect(start);
+        auto offset=source[pos..$].indexOf(end);
+        enforce(offset>=0,"Unterminated XML section");
+        auto text=source[pos..pos+offset];
+        pos+=offset+end.length;
+        return text.replace("\r\n","\n").replace("\r","\n");
+    }
+    string comment() {
+        auto text=delimited("<!--","-->");
+        enforce(text.indexOf("--")<0 && (text.length==0||text[$-1]!='-'),"Invalid XML comment");
+        return text;
+    }
+    string pseudoAttribute(string key) {
+        expect(key);spaces();expect("=");spaces();
+        enforce(pos<source.length&&(source[pos]=='"'||source[pos]=='\''),"Quoted declaration value required");
+        auto quote=source[pos++];auto begin=pos;
+        while(pos<source.length&&source[pos]!=quote)++pos;
+        enforce(pos<source.length,"Unterminated declaration");
+        auto result=source[begin..pos];++pos;return result;
+    }
+    void declaration() {
+        expect("<?xml");enforce(spaces(),"XML declaration separator required");
+        enforce(pseudoAttribute("version")=="1.0","Only XML 1.0 supported");
+        auto separated=spaces();
+        if(at("encoding")) {
+            enforce(separated,"XML declaration separator required");
+            enforce(pseudoAttribute("encoding").toLower()=="utf-8","Only UTF-8 supported");
+            separated=spaces();
+        }
+        // standalone is deliberately unsupported: no DTD semantics.
+        expect("?>");
+    }
     XmlElement element(size_t depth) {
         enforce(depth>0&&nodes<maxNodes,"XML resource limit exceeded");++nodes;
         expect("<");auto node=new XmlElement(name());
@@ -98,6 +131,8 @@ private struct Reader {
         }
         while(pos<source.length){
             if(take("</")){auto close=name();spaces();expect(">");enforce(close==node.name,"Mismatched end tag");return node;}
+            if(at("<!--")){node.addComment(comment());continue;}
+            if(at("<![CDATA[")){node.addCData(delimited("<![CDATA[","]]>"));continue;}
             if(at("<")){node.addChild(element(depth-1));continue;}
             auto begin=pos;
             while(pos<source.length&&source[pos]!='<')++pos;
@@ -109,19 +144,24 @@ private struct Reader {
         throw new Exception("Unclosed element");
     }
 }
-/// Restricted UTF-8 XML profile: no declarations, DTD, comments, CDATA or PI.
+/// Restricted UTF-8 XML profile: declaration, comments and CDATA supported; no DTD or PI.
 /// No external resource access. Namespace validation is separate.
 XmlDocument parseXml(string source,size_t maxBytes=1_048_576,size_t maxDepth=64,size_t maxNodes=10000){
     enforce(source.length<=maxBytes,"XML byte limit exceeded");
     checkCharacters(source);
     Reader reader;
     reader.source=source;reader.maxDepth=maxDepth;reader.maxNodes=maxNodes;
-    reader.take("\xEF\xBB\xBF");reader.spaces();
+    reader.take("\xEF\xBB\xBF");
+    XmlDocument doc;
+    if(reader.at("<?xml")){reader.declaration();doc.declaration=true;}
+    reader.spaces();
+    while(reader.at("<!--")){doc.leadingComments~=reader.comment();reader.spaces();}
     auto root=reader.element(maxDepth);reader.spaces();
+    while(reader.at("<!--")){doc.trailingComments~=reader.comment();reader.spaces();}
     enforce(reader.pos==source.length,"Trailing XML content");
     import uim.foundation.xml.namespaces : validateNamespaces;
     validateNamespaces(root,maxDepth);
-    return XmlDocument(root);
+    doc.root=root;return doc;
 }
 unittest {
     import std.exception : assertThrown;
@@ -135,4 +175,17 @@ unittest {
     assertThrown(parseXml("<r a='1' a='2'/>"));
     assertThrown(parseXml("<r><x></r>"));
     assertThrown(parseXml("<r/ ><x/>"));
+}
+
+unittest {
+    import std.exception : assertThrown;
+    auto d=parseXml(`<?xml version="1.0" encoding="UTF-8"?><!--before--><r>a<![CDATA[<x>&]]><!--inside-->b</r><!--after-->`);
+    assert(d.declaration && d.leadingComments==["before"] && d.trailingComments==["after"]);
+    assert(d.root.content[1].kind==XmlContentKind.cdata && d.root.content[1].text=="<x>&");
+    assert(d.root.content[2].kind==XmlContentKind.comment);
+    assertThrown(parseXml(` <?xml version="1.0"?><r/>`));
+    assertThrown(parseXml(`<?xml version="1.1"?><r/>`));
+    assertThrown(parseXml(`<?xml version="1.0" encoding="UTF-16"?><r/>`));
+    assertThrown(parseXml(`<r><!--bad--comment--></r>`));
+    assertThrown(parseXml(`<r><![CDATA[unfinished</r>`));
 }
