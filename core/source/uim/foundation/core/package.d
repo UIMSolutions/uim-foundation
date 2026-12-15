@@ -13,7 +13,8 @@ public:
 
     import uim.foundation.core.identifiers : Id;
     import uim.foundation.core.uuid : IIdGenerator, UuidGenerator, isUuidText, compactUuid, isNilUuid;
-    import uim.foundation.core.enums : tryParseEnumName, parseEnumName;
+    import uim.foundation.core.enums : tryParseEnumName, parseEnumName, EnumMemberInfo, enumMemberInfo,
+        isDeclaredEnumValue, tryEnumName, tryParseEnumWire, tryEnumWire;
 
     import uim.foundation.core.option : Option;
     import uim.foundation.core.result : Result;
