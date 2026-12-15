@@ -16,3 +16,11 @@ unittest {
     assert(isNilUuid(UUID()));
     assert(compactUuid(UUID()) == "00000000000000000000000000000000");
 }
+
+public import uim.foundation.collections : distinctStable, indexPositions, frequencies,
+    duplicateCounts, groupCollect, selectKeys, omitKeys;
+
+@safe unittest {
+    assert(distinctStable([1, 2, 1]) == [1, 2]);
+    assert(frequencies([1, 1])[1] == 2);
+}
