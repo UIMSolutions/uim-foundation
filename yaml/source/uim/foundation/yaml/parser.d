@@ -129,7 +129,16 @@ JSONValue parseYaml(string source,YamlLimits limits=YamlLimits.init){
         while(indent<raw.length&&raw[indent]==' ')++indent;
         enforce(indent==raw.length||raw[indent]!='\t',"Tab indentation unsupported");
         auto text=stripComment(raw[indent..$]);
-        if(text.length)reader.lines~=Line(indent,text);
+        if(text.length){
+            // Normalize compact sequence mappings into an explicit nested
+            // mapping line. Preserve actual indentation after the dash.
+            if(text.startsWith("- ")&&separator(text[2..$])>=0){
+                size_t offset=1;
+                while(offset<text.length&&text[offset]==' ')++offset;
+                reader.lines~=Line(indent,"-");
+                reader.lines~=Line(indent+offset,text[offset..$]);
+            }else reader.lines~=Line(indent,text);
+        }
     }
     enforce(reader.lines.length>0&&reader.lines[0].indent==0,"Expected root YAML value");
     if(reader.lines.length==1&&!sequenceLine(reader.lines[0].text)&&separator(reader.lines[0].text)<0){
@@ -149,6 +158,10 @@ unittest{
     assert(doc["services"].array[1].str=="worker");
     assert(doc["options"]["enabled"].type==JSONType.true_);
     assert(doc["options"]["label"].str=="a # b");
+    auto compact=parseYaml("services:\n  - name: api\n    port: 8080\n  - name: worker\n    port: 8081");
+    assert(compact["services"].array[0]["name"].str=="api");
+    assert(compact["services"].array[1]["port"].integer==8081);
+    assertThrown(parseYaml("services:\n  - name: api\n   port: 8080"));
     assertThrown(parseYaml("x: 1\nx: 2"));
     assertThrown(parseYaml("x: &anchor 1"));
     assertThrown(parseYaml("x: *anchor"));
