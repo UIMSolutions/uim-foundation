@@ -121,9 +121,12 @@ unittest{
     assert(model["name"].str=="logistics.Material");
     auto fields=model["fields"].array;
     assert(fields.length==5);
-    assert(fields[1]["constraints"]["minLength"].integer==2);
-    assert(fields[2]["scale"].integer==6);
+    assert(jsonEqual(fields[1]["constraints"]["minLength"],JSONValue(2)));
+    assert(fields[1]["constraints"]["minLength"].type==JSONType.uinteger);
+    assert(jsonEqual(fields[2]["scale"],JSONValue(6)));
+    assert(fields[2]["scale"].type==JSONType.uinteger);
     assert(fields[3]["unit"].str=="pc");
+    assert(fields[3]["constraints"]["maximum"].integer==100);
     assert(fields[4]["relationship"]["target"].str=="org.Unit");
     auto second=new ModelRegistry();
     second.register!Unit();second.register!Material();
