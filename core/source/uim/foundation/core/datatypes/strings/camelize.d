@@ -4,4 +4,5 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.foundation.core.datatypes.strings.camelize;
+
 public import uim.foundation.strings.camelize;

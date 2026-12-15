@@ -4,4 +4,5 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.foundation.core.datatypes.strings.classify;
+
 public import uim.foundation.strings.classify;

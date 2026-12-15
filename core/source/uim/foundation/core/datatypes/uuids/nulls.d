@@ -4,6 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.foundation.core.datatypes.uuids.nulls;
+
 import std.uuid : UUID;
 import std.string : strip;
 import uim.foundation.core.uuid : isUuidText, isNilUuid;
