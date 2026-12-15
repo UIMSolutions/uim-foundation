@@ -74,9 +74,9 @@ private string keyName(string raw){
     auto s=raw.strip;
     if(s.length&&s[0]=='"')return scalar(s).str;
     enforce(bare(s)&&!numericLike(s),"Unsupported YAML key; quote it");
-    auto v=scalar(s);
-    enforce(v.type==JSONType.string,"YAML keys must be strings");
-    return v.str;
+    // This profile defines all mapping keys as strings; scalar resolution
+    // applies only to values. Ambiguous keys are quoted on serialization.
+    return s;
 }
 private bool sequenceLine(string s){return s=="-"||s.startsWith("- ");}
 private struct Reader {
@@ -168,6 +168,8 @@ unittest{
     assertThrown(parseYaml("x: !!str 1"));
     assertThrown(parseYaml("x: |\n  text"));
     assertThrown(parseYaml("x: yes"));
+    assert(parseYaml("y: 2")["y"].integer==2);
+    assert(parseYaml("on: true")["on"].type==JSONType.true_);
     assertThrown(parseYaml("x:\n\tbad: 1"));
     assertThrown(parseYaml("x: 1\n  y: 2"));
     assertThrown(parseYaml("x:\n  y: 1",YamlLimits(100,1,100)));
