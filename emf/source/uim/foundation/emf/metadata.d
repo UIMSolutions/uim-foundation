@@ -4,6 +4,8 @@ import std.exception : enforce;
 import std.traits : isIntegral, isFloatingPoint, isDynamicArray, isAssociativeArray, isInstanceOf;
 import uim.foundation.types : Identifier, FixedDecimal, Quantity;
 import uim.foundation.reflection : fieldNames, fieldTypes, hasUDA, attributesOf, getUDAValue, Identity, FieldName;
+import uim.foundation.emf.relationships;
+import std.meta : AliasSeq;
 import uim.foundation.emf.attributes : Entity, Required, Label, Description, ReadOnly, ModelIgnore;
 
 enum FieldKind { unknown, text, boolean, integer, floating, enumeration, identifier, decimal, quantity, sequence, dictionary, aggregate }
@@ -17,6 +19,8 @@ struct EntityField {
     bool readOnly;
     string labelKey;
     string descriptionKey;
+    string identifierTag;
+    RelationshipMetadata relationship;
 }
 struct EntityMetadata {
     string name;
@@ -70,6 +74,16 @@ package void validateMetadata(EntityMetadata metadata){
         enforce((field.name in names)is null,"Duplicate entity field");
         enforce((field.externalName in externalNames)is null,"Duplicate external field name");
         names[field.name]=true;externalNames[field.externalName]=true;
+        if(field.relationship.kind!=RelationshipKind.none){
+            auto rel=field.relationship;
+            enforce(validName(rel.target)&&rel.identifierTag.length>0,"Invalid relationship target or identifier tag");
+            enforce(rel.multiple==(field.kind==FieldKind.sequence),"Relationship field shape mismatch");
+            enforce(rel.multiple||field.kind==FieldKind.identifier,"Relationship requires typed identifier");
+            enforce(rel.kind==RelationshipKind.composition||
+                rel.multiple==(rel.kind==RelationshipKind.oneToMany||rel.kind==RelationshipKind.manyToMany),
+                "Relationship cardinality mismatch");
+            if(!rel.multiple)enforce(field.identifierTag==rel.identifierTag,"Relationship identifier mismatch");
+        }
         if(field.identity){
             ++identities;
             enforce(field.kind==FieldKind.identifier||field.kind==FieldKind.integer||field.kind==FieldKind.text,"Unsupported identity type");
@@ -95,6 +109,34 @@ EntityMetadata describeEntity(T)() if(is(T==struct)){
                 F.stringof,classify!F(),identity,identity||hasUDA!(member,Required),
                 hasUDA!(member,ReadOnly),getUDAValue!(member,Label,""),
                 getUDAValue!(member,Description,""));
+            static if(isInstanceOf!(Identifier,F))result.fields[$-1].identifierTag=F.tag;
+            enum relationCount=attributesOf!(member,OneToOne).length+
+                attributesOf!(member,OneToMany).length+attributesOf!(member,ManyToOne).length+
+                attributesOf!(member,ManyToMany).length+attributesOf!(member,Composition).length;
+            static assert(relationCount<=1,"Only one relationship per field");
+            static foreach(A;AliasSeq!(OneToOne,OneToMany,ManyToOne,ManyToMany,Composition)){{
+                static if(hasUDA!(member,A)){
+                    static if(is(A==OneToOne))enum kind=RelationshipKind.oneToOne;
+                    else static if(is(A==OneToMany))enum kind=RelationshipKind.oneToMany;
+                    else static if(is(A==ManyToOne))enum kind=RelationshipKind.manyToOne;
+                    else static if(is(A==ManyToMany))enum kind=RelationshipKind.manyToMany;
+                    else enum kind=RelationshipKind.composition;
+                    static if(isDynamicArray!F&&!is(F==string)){
+                        alias Item=typeof(F.init[0]);
+                        static assert(isInstanceOf!(Identifier,Item),"Relationship array requires typed identifiers");
+                        enum multiple=true;
+                        enum tag=Item.tag;
+                    }else{
+                        static assert(isInstanceOf!(Identifier,F),"Relationship requires typed identifier");
+                        enum multiple=false;
+                        enum tag=F.tag;
+                    }
+                    static assert(kind==RelationshipKind.composition||
+                        multiple==(kind==RelationshipKind.oneToMany||kind==RelationshipKind.manyToMany),
+                        "Relationship cardinality does not match field type");
+                    result.fields[$-1].relationship=RelationshipMetadata(kind,attributesOf!(member,A)[0].target,tag,multiple);
+                }
+            }}
         }else static if(hasUDA!(member,Identity)){
             static assert(false,"Identity field cannot be private or ignored");
         }

@@ -5,3 +5,5 @@ public import uim.foundation.emf.registry : ModelRegistry;
 
 public import uim.foundation.emf.constraints : EntityMinLength, EntityMaxLength, EntityMinimum, EntityMaximum, EntityNonNegative;
 public import uim.foundation.emf.validation : validateEntity, validateUpdate, validateWith, EntityValidator;
+
+public import uim.foundation.emf.relationships : RelationshipKind, RelationshipMetadata, OneToOne, OneToMany, ManyToOne, ManyToMany, Composition;
