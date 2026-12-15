@@ -1,0 +1,53 @@
+title: UIM Foundation
+description: Portable native foundation libraries for D
+theme: jekyll-theme-minimal
+markdown: kramdown
+exclude:
+  - tools
+  - build
+  - source
+  - dub.sdl
+  - dub.selections.json
+  - LICENSE
+  - core/source
+  - core/dub.sdl
+  - core/build
+  - collections/source
+  - collections/dub.sdl
+  - collections/build
+  - numerics/source
+  - numerics/dub.sdl
+  - numerics/build
+  - strings/source
+  - strings/dub.sdl
+  - strings/build
+  - reflection/source
+  - reflection/dub.sdl
+  - reflection/build
+  - types/source
+  - types/dub.sdl
+  - types/build
+  - errors/source
+  - errors/dub.sdl
+  - errors/build
+  - oop/source
+  - oop/dub.sdl
+  - oop/build
+  - json/source
+  - json/dub.sdl
+  - json/build
+  - xml/source
+  - xml/dub.sdl
+  - xml/build
+  - yaml/source
+  - yaml/dub.sdl
+  - yaml/build
+  - i18n/source
+  - i18n/dub.sdl
+  - i18n/build
+  - emf/source
+  - emf/dub.sdl
+  - emf/build
+  - testing/source
+  - testing/dub.sdl
+  - testing/build
