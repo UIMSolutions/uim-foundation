@@ -23,3 +23,7 @@ Existing `uim.core` modules remain in uim-framework until reviewed and migrated.
 Initial API: `FoundationVersion`, `foundationVersion`, sorting constants, `toggle`, `translateTo`, `allStartsWith`, `anyStartsWith`, `allEndsWith`, `anyEndsWith`.
 
 See [migration batch 1](../docs/architecture/core-migration-batch-1.md). Existing modules remain in Framework. No compatibility guarantee yet.
+
+## API consolidation
+
+Prefer `uim.foundation.core.uuid` for UUID syntax, compact formatting and nil checks. Legacy UUID functions remain compatible wrappers. Enum name, exact wire and legacy display parsers deliberately retain different contracts. See [Core API consolidation](../docs/architecture/core-api-consolidation-0.1.md).
