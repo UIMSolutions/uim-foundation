@@ -6,6 +6,7 @@
 module uim.foundation.collections.maps.filter;
 
 import std.algorithm : canFind;
+import uim.foundation.collections.maps.keys : selectKeys;
 /// Return a shallow copy of matching entries. Iteration order is unspecified.
 V[K] filterMap(K,V)(V[K] items, bool delegate(K,V) @safe predicate) {
     V[K] result;
@@ -13,12 +14,7 @@ V[K] filterMap(K,V)(V[K] items, bool delegate(K,V) @safe predicate) {
     return result;
 }
 V[K] filterKeys(K,V)(V[K] items, K[] keys) {
-    V[K] result;
-    foreach (key; keys) {
-        auto found = key in items;
-        if (found !is null) result[key]=*found;
-    }
-    return result;
+    return selectKeys(items,keys);
 }
 V[K] filterValues(K,V)(V[K] items, V[] values) {
     return filterMap(items,(K key,V value) @safe => values.canFind(value));

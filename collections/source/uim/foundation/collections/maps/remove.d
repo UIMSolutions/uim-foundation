@@ -6,12 +6,11 @@
 module uim.foundation.collections.maps.remove;
 
 import std.algorithm : canFind;
+import uim.foundation.collections.maps.keys : omitKeys;
 import uim.foundation.collections.maps.filter : filterMap;
 /// Non-mutating removal; missing keys are ignored.
 V[K] removeKeys(K,V)(V[K] items,K[] keys) {
-    auto result=items.dup;
-    foreach (key; keys) result.remove(key);
-    return result;
+    return omitKeys(items,keys);
 }
 V[K] removeValue(K,V)(V[K] items,V[] values) {
     return filterMap(items,(K k,V v) @safe => !values.canFind(v));

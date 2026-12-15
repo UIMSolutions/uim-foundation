@@ -31,3 +31,7 @@ assert(getValue(stock, "missing", -1) == -1);
 auto updated = setValue(stock, "B", 5);
 assert(stock["B"] == 4 && updated["B"] == 5);
 ```
+
+## API consolidation
+
+Use `counting` for hash-based counts, `arrays.distinct` for hash-based stable distinct/index operations, and `maps.keys` for shallow key selection/removal. Existing aliases and legacy import paths remain supported. `unique` retains equality-only semantics. See [Collections API consolidation](../docs/architecture/collections-api-consolidation-0.1.md).
