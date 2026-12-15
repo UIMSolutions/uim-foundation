@@ -9,3 +9,5 @@ Entity validation: explicit validateEntity, validateUpdate and validateWith; tra
 Relationships: typed identifier references, cardinality metadata, self-references and explicit registry validation. See [relationship specification](../docs/architecture/emf-relationships-specification-0.1.md).
 
 Change tracking: isolated typed snapshots, field-level changes and explicit accept/delete lifecycle. See [change tracking specification](../docs/architecture/emf-change-tracking-specification-0.1.md).
+
+Model catalog: runtime constraints, scale/unit metadata and deterministic JSON export. See [model catalog specification](../docs/architecture/emf-model-catalog-specification-0.1.md).

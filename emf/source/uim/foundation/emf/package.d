@@ -9,3 +9,6 @@ public import uim.foundation.emf.validation : validateEntity, validateUpdate, va
 public import uim.foundation.emf.relationships : RelationshipKind, RelationshipMetadata, OneToOne, OneToMany, ManyToOne, ManyToMany, Composition;
 
 public import uim.foundation.emf.changes : EntityState, FieldChange, ChangeSet, ChangeTracker, snapshotEntity;
+
+public import uim.foundation.emf.constraints : ConstraintMetadata;
+public import uim.foundation.emf.exporting : exportEntity, exportModelRegistry, serializeModelCatalog;

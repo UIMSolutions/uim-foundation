@@ -5,6 +5,7 @@ import std.traits : isIntegral, isFloatingPoint, isDynamicArray, isAssociativeAr
 import uim.foundation.types : Identifier, FixedDecimal, Quantity;
 import uim.foundation.reflection : fieldNames, fieldTypes, hasUDA, attributesOf, getUDAValue, Identity, FieldName;
 import uim.foundation.emf.relationships;
+import uim.foundation.emf.constraints;
 import std.meta : AliasSeq;
 import uim.foundation.emf.attributes : Entity, Required, Label, Description, ReadOnly, ModelIgnore;
 
@@ -21,6 +22,10 @@ struct EntityField {
     string descriptionKey;
     string identifierTag;
     RelationshipMetadata relationship;
+    ConstraintMetadata constraints;
+    bool hasScale;
+    uint scale;
+    string unitSymbol;
 }
 struct EntityMetadata {
     string name;
@@ -74,6 +79,14 @@ package void validateMetadata(EntityMetadata metadata){
         enforce((field.name in names)is null,"Duplicate entity field");
         enforce((field.externalName in externalNames)is null,"Duplicate external field name");
         names[field.name]=true;externalNames[field.externalName]=true;
+        auto c=field.constraints;
+        enforce(!c.hasMinLength||!c.hasMaxLength||c.minLength<=c.maxLength,"Contradictory length constraints");
+        enforce(!c.hasMinimum||!c.hasMaximum||c.minimum<=c.maximum,"Contradictory numeric constraints");
+        enforce(!c.nonNegative||!c.hasMaximum||c.maximum>=0,"Contradictory nonnegative constraint");
+        if(c.hasMinLength||c.hasMaxLength)enforce(field.kind==FieldKind.text,"Length constraints require text");
+        if(c.hasMinimum||c.hasMaximum||c.nonNegative)
+            enforce(field.kind==FieldKind.integer||field.kind==FieldKind.decimal||field.kind==FieldKind.quantity,"Numeric constraint type mismatch");
+        if(field.hasScale)enforce(field.scale<=18&&(field.kind==FieldKind.decimal||field.kind==FieldKind.quantity),"Invalid scale metadata");
         if(field.relationship.kind!=RelationshipKind.none){
             auto rel=field.relationship;
             enforce(validName(rel.target)&&rel.identifierTag.length>0,"Invalid relationship target or identifier tag");
@@ -110,6 +123,32 @@ EntityMetadata describeEntity(T)() if(is(T==struct)){
                 hasUDA!(member,ReadOnly),getUDAValue!(member,Label,""),
                 getUDAValue!(member,Description,""));
             static if(isInstanceOf!(Identifier,F))result.fields[$-1].identifierTag=F.tag;
+            static if(isInstanceOf!(FixedDecimal,F)){
+                result.fields[$-1].hasScale=true;
+                result.fields[$-1].scale=F.scale;
+            }else static if(isInstanceOf!(Quantity,F)){
+                result.fields[$-1].hasScale=true;
+                result.fields[$-1].scale=F.Value.scale;
+                result.fields[$-1].unitSymbol=F.unitSymbol;
+            }
+            static foreach(A;AliasSeq!(EntityMinLength,EntityMaxLength,EntityMinimum,EntityMaximum,EntityNonNegative)){{
+                static if(hasUDA!(member,A)){
+                    static assert(attributesOf!(member,A).length==1,"Duplicate entity constraint");
+                    static if(is(A==EntityMinLength)){
+                        result.fields[$-1].constraints.hasMinLength=true;
+                        result.fields[$-1].constraints.minLength=attributesOf!(member,A)[0].value;
+                    }else static if(is(A==EntityMaxLength)){
+                        result.fields[$-1].constraints.hasMaxLength=true;
+                        result.fields[$-1].constraints.maxLength=attributesOf!(member,A)[0].value;
+                    }else static if(is(A==EntityMinimum)){
+                        result.fields[$-1].constraints.hasMinimum=true;
+                        result.fields[$-1].constraints.minimum=attributesOf!(member,A)[0].value;
+                    }else static if(is(A==EntityMaximum)){
+                        result.fields[$-1].constraints.hasMaximum=true;
+                        result.fields[$-1].constraints.maximum=attributesOf!(member,A)[0].value;
+                    }else result.fields[$-1].constraints.nonNegative=true;
+                }
+            }}
             enum relationCount=attributesOf!(member,OneToOne).length+
                 attributesOf!(member,OneToMany).length+attributesOf!(member,ManyToOne).length+
                 attributesOf!(member,ManyToMany).length+attributesOf!(member,Composition).length;
