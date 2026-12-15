@@ -29,6 +29,7 @@ struct TranslationCatalog {
         value=*found;return true;
     }
     size_t count()const{return messages.length;}
+    string[] keys()const{import std.algorithm : sort; auto result=messages.keys; result.sort; return result;}
 }
 TranslationCatalog catalogFromDocument(Locale locale,JSONValue doc){
     enforce(doc.type==JSONType.object,"Translation catalog must be an object");
@@ -49,4 +50,39 @@ unittest{
     assert(c.tryGet("empty",result)&&result=="");
     assert(c.tryGet("material.created",result)&&result=="Angelegt");
     assertThrown(catalogFromJSON(Locale("en"),"{\"x\":12}"));
+}
+
+enum CatalogConflict { reject, preferLater }
+TranslationCatalog mergeCatalogs(TranslationCatalog[] catalogs,CatalogConflict conflict=CatalogConflict.reject){
+    enforce(catalogs.length>0&&catalogs.length<=64,"Catalog layer limit");
+    auto locale=catalogs[0].locale;
+    string[string] entries;
+    foreach(catalog;catalogs){
+        enforce(catalog.locale.tag==locale.tag,"Catalog locale mismatch");
+        foreach(key;catalog.keys()){
+            enforce(conflict==CatalogConflict.preferLater||(key in entries)is null,"Duplicate translation key");
+            string value;catalog.tryGet(key,value);entries[key]=value;
+            enforce(entries.length<=10000,"Catalog entry limit");
+        }
+    }
+    return TranslationCatalog(locale,entries);
+}
+struct CatalogDifference { string[] missing; string[] extra; }
+/// Exact catalog comparison, without language fallback.
+CatalogDifference compareCatalogs(TranslationCatalog reference,TranslationCatalog candidate){
+    CatalogDifference result;
+    string ignored;
+    foreach(key;reference.keys())if(!candidate.tryGet(key,ignored))result.missing~=key;
+    foreach(key;candidate.keys())if(!reference.tryGet(key,ignored))result.extra~=key;
+    return result;
+}
+unittest{
+    import std.exception : assertThrown;
+    auto a=TranslationCatalog(Locale("de"),["save":"Speichern","cancel":"Abbrechen"]);
+    auto b=TranslationCatalog(Locale("de"),["save":"Sichern"]);
+    assertThrown(mergeCatalogs([a,b]));
+    auto merged=mergeCatalogs([a,b],CatalogConflict.preferLater);
+    string text;assert(merged.tryGet("save",text)&&text=="Sichern");
+    assert(a.tryGet("save",text)&&text=="Speichern");
+    auto difference=compareCatalogs(a,b);assert(difference.missing==["cancel"]);
 }
