@@ -63,8 +63,8 @@ string compactUuid(UUID id) @safe {
 }
 
 /// True for the all-zero UUID; does not mean an arbitrary Id is empty.
-bool isNilUuid(UUID id) @safe {
-    return id == UUID();
+bool isNilUuid(UUID id) @safe pure nothrow @nogc {
+    return id == UUID.init;
 }
 
 @safe unittest {
