@@ -13,6 +13,33 @@ subPackage "core"
 dependency ":collections" version="*"
 subPackage "collections"
 
+dependency ":reflection" version="*"
+subPackage "reflection"
+
+dependency ":types" version="*"
+subPackage "types"
+
+dependency ":errors" version="*"
+subPackage "errors"
+
+dependency ":oop" version="*"
+subPackage "oop"
+
+dependency ":json" version="*"
+subPackage "json"
+
+dependency ":xml" version="*"
+subPackage "xml"
+
+dependency ":yaml" version="*"
+subPackage "yaml"
+
+dependency ":i18n" version="*"
+subPackage "i18n"
+
+dependency ":emf" version="*"
+subPackage "emf"
+
 dependency ":numerics" version="*"
 subPackage "numerics"
 

@@ -1,0 +1,5 @@
+# Core migration batch 3
+
+Source: [Framework 17f367de7604be61e919a3eaa17935577b0acf6b](https://github.com/UIMSolutions/uim-framework/tree/17f367de7604be61e919a3eaa17935577b0acf6b/core/source/uim/core). Original notices retained.
+
+Five original modules addressed: UUID nulls, UUID conversion, generic string conversion, typed Null, duplicate enumeration definition. New enum conversion module implements enumText, parseEnum and tryParseEnum. UUID compact output now removes hyphens (intentional correction). UUID syntax validation does not enforce version or variant. Null!T returns T.init except floating-point zero, preserving legacy floating default while correcting integer return types. JSON-specific overload excluded intentionally; static arrays use T.init rather than null. Canonical sort definition remains constants.sort. Generic and UUID toString are available through their specific modules to avoid ambiguous root imports. UUID Null overload consolidated into generic Null. Existing Framework unchanged; no forwarding yet. Fuzzy arithmetic deferred. CI required. Cumulative 20 source modules addressed (including consolidation and partial portable extraction).

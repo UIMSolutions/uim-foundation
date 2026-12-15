@@ -1,0 +1,7 @@
+# JSON Specification 0.1
+
+Reviewed legacy [jsons](https://github.com/UIMSolutions/uim-framework/tree/17f367de7604be61e919a3eaa17935577b0acf6b/jsons): manifest depends on oop, package exports GeoJSON, JSON-LD, RPC and schema. Builder facade empty. New core contract, not a drop-in port. GeoJSON, JSON-LD, RPC, schema remain deferred; no legacy removal.
+
+Use std.json JSONValue and parser/serializer rather than inventing a second DOM. UTF-8 validation and input byte limit; no independent depth/duplicate-key checks, no streaming, canonicalization or arbitrary precision JSON numbers. Do not treat byte limit as sufficient defense for hostile input. Missing member distinguished from explicit null, failed try functions leave output unchanged.
+
+Explicit codecs: FixedDecimal strings preserve coefficient/scale (target scale supplied by caller); numeric tokens rejected for decimals. Identifier UUID strings carry no tag; target type supplied by caller. Quantity object contains decimal string value and exact unit symbol; decoder checks expected unit, no implicit conversion; custom symbols must be governed by consumers. ErrorInfo encoding only contains code/message/category/severity, message is producer-selected and not automatically safe for public disclosure. No diagnostics, exception stack traces or reflection-driven field discovery. No vibe.d dependencies. Reflection mapping, JSON Pointer/Patch and schema validation separate future work. CI required.

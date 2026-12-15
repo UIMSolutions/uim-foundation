@@ -1,0 +1,5 @@
+# Batch 6: reflection
+
+Source reviewed: [Framework 17f367d](https://github.com/UIMSolutions/uim-framework/tree/17f367de7604be61e919a3eaa17935577b0acf6b/core/source/uim/core). Ported core/uda/helpers.d into traits and attributes; replaced umbrella exports with explicit API (core/uda/package.d addressed as package facade). New members and metadata helpers use Phobos field reflection. Original isField broad behavior retained. isNullable intentionally tightened from structural duck typing to Phobos Nullable. UDA fallback restricted to compile-time string name. New metadata only claims struct support. No runtime adapters.
+
+Deferred mixins/properties.d: string-generated code, inconsistent fluent setters and insufficient tests need separate review. mixins/version_.d depends on consolecolors and stays outside Foundation. OOP obj.d depends on legacy JSON/OOP and stays outside Foundation. No existing Framework code changed. Cumulative 33 active original implementation modules addressed (excluding facade); new reflection package adds functionality. CI required.
