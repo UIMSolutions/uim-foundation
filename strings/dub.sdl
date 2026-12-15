@@ -1,0 +1,8 @@
+name "strings"
+description "Portable technical name transformations"
+license "Apache-2.0"
+targetType "library"
+targetName "uim-foundation-strings"
+targetPath "build"
+sourcePaths "source"
+importPaths "source"
