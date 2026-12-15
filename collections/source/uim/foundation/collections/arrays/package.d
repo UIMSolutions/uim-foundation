@@ -8,4 +8,4 @@ public import uim.foundation.collections.arrays.duplicates : duplicates;
 public import uim.foundation.collections.arrays.unique : unique;
 public import uim.foundation.collections.arrays.without : without, withoutMany;
 
-public import uim.foundation.collections.arrays.legacy;
+public import uim.foundation.collections.arrays.distinct;

@@ -1,6 +1,6 @@
 # UIM Foundation Reference Architecture 0.1
 
-Status: initial architecture baseline. Normative rules apply to new Foundation code; planned packages are not implemented yet.
+Status: 0.1.0 release candidate. Normative rules apply to Foundation code.
 
 ## Purpose and boundaries
 
@@ -23,20 +23,22 @@ Foundation supplies reusable native building blocks for D applications. Framewor
 | UIM-FND-011 | Semantic Versioning; 0.x means evolving API. |
 | UIM-FND-012 | Secure defaults, dependency review and bounded inputs. |
 
-## Planned package boundaries
+## Package boundaries
 
 | Package | Responsibility | State |
 |---|---|---|
-| core | Small transport-neutral primitives | Bootstrap |
-| types | Value types and conversions | Planned |
-| collections | Generic data structures | Planned |
-| reflection | Traits, UDAs, compile-time inspection | Planned |
-| errors | Transport-neutral error contracts | Planned |
-| oop | Reusable object and composition patterns | Planned |
-| jsons, xml, yaml | Serialization and parsing | Planned |
-| i18n | Locale and translation primitives | Planned |
-| emf | Metamodel and model management | Planned |
-| testing | Test utilities | Planned |
+| core | Small transport-neutral primitives | Experimental |
+| types | Value types and conversions | Experimental |
+| collections | Generic data structures | Experimental |
+| reflection | Traits, UDAs, compile-time inspection | Experimental |
+| errors | Transport-neutral error contracts | Experimental |
+| oop | Reusable object and composition patterns | Experimental |
+| json, xml, yaml | Serialization and parsing | Experimental |
+| i18n | Locale and translation primitives | Experimental |
+| emf | Metamodel and model management | Experimental |
+| testing | Test utilities | Experimental |
+| strings | Text and naming operations | Experimental |
+| numerics | Approximate mathematical operations | Experimental |
 
 A package must have a demonstrated independent responsibility before creation. JSON/XML/YAML may use reviewed parser dependencies, but no runtime-specific JSON or BSON types may leak into core. The dependency graph must remain acyclic.
 
@@ -46,4 +48,4 @@ Each package uses its own dub.sdl, source/uim/foundation/<package>/, README and 
 
 ## Quality and release gates
 
-LDC on Linux is the initial reference environment; DMD is a compatibility target. CI builds/tests root and core and checks forbidden dependencies/imports and tracked build output. Cross-platform support must be verified before claims. Before 1.0 require compatibility tests, documented APIs, security review, reproducible release process and a migration guide.
+LDC on Linux is the initial reference environment; DMD is a compatibility target. CI builds/tests root and all registered subpackages and checks forbidden dependencies/imports and tracked build output. Cross-platform support must be verified before claims. Before 1.0 require compatibility tests, documented APIs, security review, reproducible release process and a migration guide.

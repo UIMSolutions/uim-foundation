@@ -5,15 +5,12 @@
 *****************************************************************************************************************/
 module uim.foundation.collections.arrays.duplicates;
 
+import uim.foundation.collections.counting : duplicateCounts;
+
 /// Count repeat occurrences (total minus one); only repeated keys returned.
 /// Requires keys supported by D associative arrays. Their equality/hash semantics apply.
 size_t[T] duplicates(T)(T[] values) {
-    size_t[T] counts;
-    foreach (value; values) ++counts[value];
-    size_t[T] result;
-    foreach (value, count; counts)
-        if (count > 1) result[value] = count - 1;
-    return result;
+    return duplicateCounts(values);
 }
 /// Count repeat occurrences of a particular value using equality.
 size_t duplicates(T)(T[] values, T search) {

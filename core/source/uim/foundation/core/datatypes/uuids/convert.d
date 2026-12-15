@@ -6,7 +6,7 @@
 module uim.foundation.core.datatypes.uuids.convert;
 import std.uuid : UUID;
 import std.string : strip;
-import std.array : replace;
+import uim.foundation.core.uuid : compactUuid;
 import uim.foundation.core.datatypes.uuids.nulls : isUUID;
 
 @safe:
@@ -15,7 +15,7 @@ string[] toString(UUID[] ids) {
     foreach (i, id; ids) result[i] = id.toString;
     return result;
 }
-string toStringCompact(UUID id) { return id.toString.replace("-", ""); }
+string toStringCompact(UUID id) { return compactUuid(id); }
 string[] toStringCompact(UUID[] ids) {
     auto result = new string[ids.length];
     foreach (i, id; ids) result[i] = id.toStringCompact;

@@ -1,0 +1,3 @@
+# Compatibility policy
+
+0.x releases evolve. Prefer documented package entry points; legacy paths are retained where explicitly documented. Recompile all consumers when upgrading. Binary ABI compatibility is not promised. Breaking changes require changelog and migration guidance, with adapters where practical. Do not equate descriptor compatibility reports with database or transport guarantees. Linux LDC and DMD are tested; other targets require verification. Exact decimal semantics and explicit parser subset limitations are documented in the relevant specifications. Security-sensitive users must perform their own integration and accreditation review. No automatic migration or security certification.

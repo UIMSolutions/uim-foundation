@@ -1,0 +1,7 @@
+# Core API consolidation 0.1
+
+Canonical UUID implementation: uim.foundation.core.uuid (isUuidText, compactUuid, isNilUuid, injectable IIdGenerator). Existing datatypes.uuids modules remain compatibility wrappers: isUUID preserves optional whitespace stripping; isNullUUID/isNull preserve nil semantics; toStringCompact delegates scalar formatting and retains array overload; tryParseUUID preserves whitespace and unchanged output on failure. No deprecation attributes or removals in this batch.
+
+Enum contracts intentionally distinct: core.enums is preferred for explicit declared names (ASCII case folding, whitespace stripping, out reset), metadata and exact case-sensitive string wire values. enumerations.conversion remains compatibility policy (case-insensitive names/external text, trailing underscore removal for numeric enum display, no trimming, ref unchanged on failure). Do not merge these parsers or substitute one for the other. In particular use exact wire parsing when required by a domain.
+
+Id!kind is an unconstrained textual identifier, not the UUID-only types.Identifier!Tag. Keep separate. Core Result!(T,E), Option, ValidationResult and ErrorInfo remain supported; canonical error model/adapters deferred to dedicated errors consolidation because contracts differ. Core string helpers remain supported until strings consolidation. No new dependencies or cycles. Regression tests exercise old/new UUID APIs and enum policy differences. Existing public exports retained.

@@ -12,3 +12,7 @@ public import uim.foundation.emf.changes : EntityState, FieldChange, ChangeSet, 
 
 public import uim.foundation.emf.constraints : ConstraintMetadata;
 public import uim.foundation.emf.exporting : exportEntity, exportModelRegistry, serializeModelCatalog;
+
+public import uim.foundation.emf.evolution : modelFingerprint, compareModels, ModelChangeKind, ModelChange, ModelDifference;
+
+public import uim.foundation.emf.compatibility : CompatibilityLevel, CompatibilityFinding, CompatibilityReport, analyzeCompatibility;

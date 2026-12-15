@@ -6,7 +6,7 @@ Portable, modular and reusable libraries for D. Foundation is independent of UIM
 
 ## Status
 
-Initial development (0.1 architecture baseline); no stable API or published DUB release is claimed.
+Version 0.1.0 release candidate. Experimental 0.x APIs; registry publication and release tag are separate release steps.
 
 ## Build and test
 
@@ -22,7 +22,7 @@ DMD is a secondary compatibility target. See [CI](.github/workflows/ci.yml).
 
 ## Modules
 
-The core exports versioning, clock contracts, typed identifiers, UUID generation, enum-name parsing, optional values, typed results and structured validation. Additional packages: collections, numerics, strings, reflection, types, errors, oop, json, xml, yaml, i18n and emf. All remain experimental.
+The core exports versioning, clock contracts, typed identifiers, UUID generation, enum-name parsing, optional values, typed results and structured validation. Additional packages: collections, numerics, strings, reflection, types, errors, oop, json, xml, yaml, i18n, emf and testing. All remain experimental.
 
 ```d
 import uim.foundation : foundationVersion;
@@ -49,3 +49,7 @@ See [Reference Architecture 0.1](docs/architecture/reference-architecture.md), [
 | UIM-FND-010 | Deterministic Behavior       |
 | UIM-FND-011 | Semantic Versioning          |
 | UIM-FND-012 | Secure by Design             |
+
+## Documentation and releases
+
+See [documentation index](docs/index.md), [changelog](CHANGELOG.md), [compatibility policy](docs/compatibility.md), and [release checklist](docs/release-0.1.0.md).

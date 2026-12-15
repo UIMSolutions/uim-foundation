@@ -1,7 +1,7 @@
 name: Foundation CI
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -48,8 +48,11 @@ jobs:
           dub test :numerics --compiler="$DC"
           dub build :strings --compiler="$DC"
           dub test :strings --compiler="$DC"
+          dub build :testing --compiler="$DC"
+          dub test :testing --compiler="$DC"
   architecture:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/check_architecture.py
+      - run: python3 tools/check_dependency_graph.py
