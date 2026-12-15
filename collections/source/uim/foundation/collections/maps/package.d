@@ -9,4 +9,4 @@ public import uim.foundation.collections.maps.remove : removeKeys, removeValue, 
 public import uim.foundation.collections.maps.every : every, everyKey, everyValue;
 public import uim.foundation.collections.maps.pairs : pairs, pairsMany, pairKeys, pairValues, MapEntry, entries;
 
-public import uim.foundation.collections.maps.legacy;
+public import uim.foundation.collections.maps.keys;

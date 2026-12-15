@@ -17,7 +17,7 @@ public import uim.foundation.collections.maps.remove : removeKeys, removeValue, 
 public import uim.foundation.collections.maps.every : every, everyKey, everyValue;
 public import uim.foundation.collections.maps.pairs : pairs, pairsMany, pairKeys, pairValues, MapEntry, entries;
 
-public import uim.foundation.collections.arrays.legacy : distinctStable, indexPositions;
-public import uim.foundation.collections.maps.legacy : selectKeys, omitKeys;
+public import uim.foundation.collections.arrays.distinct : distinctStable, indexPositions;
+public import uim.foundation.collections.maps.keys : selectKeys, omitKeys;
 public import uim.foundation.collections.counting : frequencies, duplicateCounts;
 public import uim.foundation.collections.grouping : groupCollect;
