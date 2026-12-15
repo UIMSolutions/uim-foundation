@@ -30,3 +30,22 @@ assert(foundationVersion.major == 0);
 ```
 
 See [Reference Architecture 0.1](docs/architecture/reference-architecture.md), [migration plan](docs/architecture/migration.md) and [contribution rules](CONTRIBUTING.md).
+
+# Architecture Principles
+
+
+
+| ID          | Architecture Principle       |
+| ----------- | ---------------------------- |
+| UIM-FND-001 | Dependency Minimalism        |
+| UIM-FND-002 | Platform Independence        |
+| UIM-FND-003 | Transport Independence       |
+| UIM-FND-004 | Compile-Time First           |
+| UIM-FND-005 | Composition over Inheritance |
+| UIM-FND-006 | Type Safety                  |
+| UIM-FND-007 | Explicit Public APIs         |
+| UIM-FND-008 | Backward Compatibility       |
+| UIM-FND-009 | Testability                  |
+| UIM-FND-010 | Deterministic Behavior       |
+| UIM-FND-011 | Semantic Versioning          |
+| UIM-FND-012 | Secure by Design             |
