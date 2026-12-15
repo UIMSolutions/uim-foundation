@@ -33,6 +33,26 @@ final class TranslationService {
         }
         return false;
     }
+    /// Resolve plural category in each candidate catalog's own language.
+    /// Unsupported plural languages throw rather than guessing a rule.
+    string translatePlural(string key,Locale locale,long count,string[string] parameters=null){
+        import uim.foundation.i18n.plural : cardinalPlural;
+        import std.conv : to;
+        enforce(validKey(key),"Invalid translation key");
+        auto args=parameters.dup;args["count"]=count.to!string;
+        auto candidates=locale.fallbackTags();
+        if(fallback.isAssigned)candidates~=fallback.fallbackTags();
+        foreach(tag;candidates){
+            auto catalog=tag in catalogs;
+            if(catalog is null)continue;
+            auto category=cardinalPlural(Locale(tag),count).to!string;
+            string pattern;
+            if(catalog.tryGet(key~"."~category,pattern)||catalog.tryGet(key~".other",pattern))
+                return formatMessage(pattern,args);
+        }
+        enforce(missing==MissingTranslation.returnKey,"Missing plural translation");
+        return key;
+    }
     string translate(string key,Locale locale,string[string] parameters=null){
         string result;
         if(tryTranslate(key,locale,result,parameters))return result;
@@ -58,4 +78,12 @@ unittest{
     assertThrown(service.translate("hello",Locale("de")));
     auto strict=new TranslationService(Locale.init,MissingTranslation.reject);
     assertThrown(strict.translate("missing",Locale("en")));
+}
+
+unittest{
+    import uim.foundation.i18n.catalog : TranslationCatalog;
+    auto s=new TranslationService(Locale("en"));
+    s.register(TranslationCatalog(Locale("en"),["items.one":"{count} item","items.other":"{count} items"]));
+    assert(s.translatePlural("items",Locale("de"),2)=="2 items");
+    assert(s.translatePlural("items",Locale("en"),1)=="1 item");
 }
