@@ -1,6 +1,6 @@
 // Copyright (c) 2018-2026 Ozan Nurettin Süel (UI Manufaktur).
 // SPDX-License-Identifier: Apache-2.0
-module uim.foundation.collections.arrays;
+module uim.foundation.collections.arrays.legacy;
 
 /// Globally deduplicate while retaining the first occurrence of each key.
 /// Returns a new outer array; reference-valued elements are shallow copies.

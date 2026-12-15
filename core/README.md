@@ -17,3 +17,9 @@ Existing `uim.core` modules remain in uim-framework until reviewed and migrated.
 ## Explicit outcomes and validation
 
 `Option!T` defaults to none; `some` can hold zero or an empty string. `Result!(T,E)` defaults to an uninitialized state, not success; use `ok` or `err`. Checked access throws on the wrong state even in release builds. Both wrappers currently require default-initializable, assignable payloads and store payloads directly. `ValidationResult` collects issues, treats warnings as non-blocking and returns a snapshot of its issues. These primitives do not replace application-specific policy or HTTP error mapping.
+
+## Additional portable helpers
+
+Initial API: `FoundationVersion`, `foundationVersion`, sorting constants, `toggle`, `translateTo`, `allStartsWith`, `anyStartsWith`, `allEndsWith`, `anyEndsWith`.
+
+See [migration batch 1](../docs/architecture/core-migration-batch-1.md). Existing modules remain in Framework. No compatibility guarantee yet.

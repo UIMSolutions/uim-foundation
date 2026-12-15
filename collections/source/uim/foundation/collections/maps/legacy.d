@@ -1,6 +1,6 @@
 // Copyright (c) 2018-2026 Ozan Nurettin Süel (UI Manufaktur).
 // SPDX-License-Identifier: Apache-2.0
-module uim.foundation.collections.maps;
+module uim.foundation.collections.maps.legacy;
 
 /// Select existing keys into a new map. Missing keys are ignored.
 /// The map is independent; reference-valued entries remain shallow copies.

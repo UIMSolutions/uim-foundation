@@ -1,0 +1,5 @@
+# OOP patterns 0.1
+
+Reviewed legacy source at [17f367d](https://github.com/UIMSolutions/uim-framework/tree/17f367de7604be61e919a3eaa17935577b0acf6b/oop). Inventory includes 408 D files across source, backlog, tests and examples. Reviewed factory, factory builder, registry, commented specification repository and backlog strategy. New independent contracts rather than drop-in migration. No existing Framework code removed or altered.
+
+Explicit instances, composition, typed delegates, no implicit global lifecycle, no JSON or persistence coupling. Registry duplicate registration returns false; set is explicit upsert. KeyedFactory tryCreate false only for missing key; callbacks may return default/null values or throw. Builder repeatable, mutable state, shallow ownership, no rollback. Specification and/or short-circuit; capture delegates, not immutable snapshots of external variables. Strategy unassigned state checked. All mutable components require external synchronization if shared. No caching, singleton, DI container, observer, command or repository implementation yet. No guarantee of deep copying, automatic cleanup or callback purity. CI required.
