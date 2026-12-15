@@ -9,3 +9,7 @@ Advanced APIs: XmlBuilder, findElements by expanded name, directText. Declaratio
 ## DTO mapping
 
 Explicit @XmlObject("Root") opt-in, @XmlAsAttribute, @XmlRequired, @XmlIgnore, shared @FieldName. Supports scalars, Foundation decimal/identifier/quantity, nested DTOs and wrapped arrays. Unqualified names only; unknown fields rejected. See [Mapping Specification](../docs/architecture/xml-mapping-specification-0.1.md).
+
+## XPath subset
+
+`selectNodes`, `selectText`, `selectAttributes` support bounded location paths with child/descendant steps, wildcard elements, one attribute or position predicate per step, namespace prefix bindings and terminal projections. See [XPath specification](../docs/architecture/xml-xpath-specification-0.1.md).
