@@ -55,3 +55,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/check_architecture.py
+      - run: python3 tools/check_dependency_graph.py
