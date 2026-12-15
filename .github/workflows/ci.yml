@@ -40,6 +40,8 @@ jobs:
           dub test :xml --compiler="$DC"
           dub build :yaml --compiler="$DC"
           dub test :yaml --compiler="$DC"
+          dub build :i18n --compiler="$DC"
+          dub test :i18n --compiler="$DC"
   architecture:
     runs-on: ubuntu-latest
     steps:
