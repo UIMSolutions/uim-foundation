@@ -45,3 +45,6 @@ subPackage "numerics"
 
 dependency ":strings" version="*"
 subPackage "strings"
+
+dependency ":testing" version="*"
+subPackage "testing"

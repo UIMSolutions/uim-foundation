@@ -48,6 +48,8 @@ jobs:
           dub test :numerics --compiler="$DC"
           dub build :strings --compiler="$DC"
           dub test :strings --compiler="$DC"
+          dub build :testing --compiler="$DC"
+          dub test :testing --compiler="$DC"
   architecture:
     runs-on: ubuntu-latest
     steps:
