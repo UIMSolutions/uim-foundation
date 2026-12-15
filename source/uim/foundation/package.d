@@ -52,3 +52,14 @@ public import uim.foundation.strings : NameStyle, tryFormatName;
     assert(tryFormatName("CloudPlatform", NameStyle.snake, result));
     assert(result == "cloud_platform");
 }
+
+public import uim.foundation.core : ErrorCode, ErrorCategory, ErrorContext, ErrorInfo,
+    Outcome, tryValidationError;
+
+@safe unittest {
+    ErrorCode code;
+    assert(ErrorCode.tryCreate("foundation.test", code));
+    ErrorInfo info;
+    assert(ErrorInfo.tryCreate(code, ErrorCategory.internal, "Test", info));
+    assert(Outcome!int.err(info).isErr);
+}
