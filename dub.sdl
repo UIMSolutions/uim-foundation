@@ -15,3 +15,6 @@ subPackage "collections"
 
 dependency ":numerics" version="*"
 subPackage "numerics"
+
+dependency ":strings" version="*"
+subPackage "strings"

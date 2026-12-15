@@ -44,3 +44,11 @@ public import uim.foundation.core : EnumMemberInfo, enumMemberInfo, isDeclaredEn
     assert(tryEnumName(value, text) && text == "ready");
     assert(enumMemberInfo!State().length == 1);
 }
+
+public import uim.foundation.strings : NameStyle, tryFormatName;
+
+@safe unittest {
+    string result;
+    assert(tryFormatName("CloudPlatform", NameStyle.snake, result));
+    assert(result == "cloud_platform");
+}
