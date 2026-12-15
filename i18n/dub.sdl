@@ -1,7 +1,7 @@
 name "i18n"
 description "Portable local translation catalogs and locale fallback"
+authors "Ozan Nurettin Süel"
 license "Apache-2.0"
-targetType "library"
 targetName "uim-foundation-i18n"
 targetPath "build"
 sourcePaths "source"

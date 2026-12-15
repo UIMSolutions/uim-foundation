@@ -1,7 +1,7 @@
 name "numerics"
 description "Portable checked numerical primitives"
+authors "Ozan Nurettin Süel"
 license "Apache-2.0"
-targetType "library"
 targetName "uim-foundation-numerics"
 targetPath "build"
 sourcePaths "source"

@@ -1,5 +1,6 @@
 name "strings"
 description "Portable technical name transformations"
+authors "Ozan Nurettin Süel"
 license "Apache-2.0"
 targetType "library"
 targetName "uim-foundation-strings"
