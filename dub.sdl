@@ -12,3 +12,6 @@ subPackage "core"
 
 dependency ":collections" version="*"
 subPackage "collections"
+
+dependency ":numerics" version="*"
+subPackage "numerics"

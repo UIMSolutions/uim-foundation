@@ -24,3 +24,11 @@ public import uim.foundation.collections : distinctStable, indexPositions, frequ
     assert(distinctStable([1, 2, 1]) == [1, 2]);
     assert(frequencies([1, 1])[1] == 2);
 }
+
+public import uim.foundation.numerics : tryNormalize, tryMapRange, isMembership,
+    tryComplement, tryTriangularMembership, tryTrapezoidalMembership;
+
+@safe unittest {
+    double result;
+    assert(tryMapRange(5, 0, 10, 0, 100, result) && result == 50);
+}
