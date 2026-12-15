@@ -1,0 +1,5 @@
+# uim-foundation:emf
+
+Experimental transport-neutral Entity Management Framework: explicit opt-in struct models, field metadata, single/composite identity descriptions and instance-local registry. No universal base class, persistence, HTTP or UI dependency. See [EMF specification](../docs/architecture/emf-specification-0.1.md).
+
+Build/test: `dub build :emf --compiler=ldc2`, `dub test :emf --compiler=ldc2`.

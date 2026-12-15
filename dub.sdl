@@ -36,3 +36,6 @@ subPackage "yaml"
 
 dependency ":i18n" version="*"
 subPackage "i18n"
+
+dependency ":emf" version="*"
+subPackage "emf"
