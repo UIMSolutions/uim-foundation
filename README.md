@@ -22,7 +22,7 @@ DMD is a secondary compatibility target. See [CI](.github/workflows/ci.yml).
 
 ## Modules
 
-The initial core exports a small typed version descriptor. Further packages are planned, not implemented.
+The core exports versioning, clock contracts, typed identifiers, UUID generation, enum-name parsing, optional values, typed results and structured validation. Further packages are planned.
 
 ```d
 import uim.foundation : foundationVersion;
