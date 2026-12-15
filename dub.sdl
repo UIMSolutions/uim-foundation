@@ -30,3 +30,6 @@ subPackage "json"
 
 dependency ":xml" version="*"
 subPackage "xml"
+
+dependency ":yaml" version="*"
+subPackage "yaml"
