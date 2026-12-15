@@ -32,3 +32,15 @@ public import uim.foundation.numerics : tryNormalize, tryMapRange, isMembership,
     double result;
     assert(tryMapRange(5, 0, 10, 0, 100, result) && result == 50);
 }
+
+public import uim.foundation.core : EnumMemberInfo, enumMemberInfo, isDeclaredEnumValue,
+    tryEnumName, tryParseEnumWire, tryEnumWire;
+
+@safe unittest {
+    enum State : string { ready = "R" }
+    State value;
+    string text;
+    assert(tryParseEnumWire("R", value));
+    assert(tryEnumName(value, text) && text == "ready");
+    assert(enumMemberInfo!State().length == 1);
+}

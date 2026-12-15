@@ -1,0 +1,9 @@
+# Phase 2.5 — Enum consolidation
+
+Reviewed [Legacy sort enums](https://github.com/UIMSolutions/uim/blob/62ca6be30b0e44ec542df46ab64c1aba9af0189f/baselevel/core/uim/core/enumerations/sort.d), legacy logs placeholder, [Framework SORTORDERS](https://github.com/UIMSolutions/uim-framework/blob/17f367de7604be61e919a3eaa17935577b0acf6b/core/source/uim/core/enumerations/enumerations.d), and Foundation core/enums.d at 8b75b36358da904cff5fbd53c7a7670c6528ae21.
+
+Legacy SortDir uses string values none/asc/desc; Framework SORTORDERS uses integer values 0/1/2 and different names. Do not equate these types or silently change persisted values. Domain-specific enums remain with consumers; logging placeholder not migrated. Use Phobos EnumMembers for values; metadata adds declared names, including aliases. No new subpackage or dependency.
+
+Existing name parser remains unchanged (ASCII case folding and trimming). New tryEnumName returns first declared matching name for aliases, preserves trailing underscores, rejects undeclared values. enumMemberInfo includes each declaration in order. String-backed wire parsing is exact and case-sensitive, without trimming or implicit name fallback. Wire serialization rejects undeclared values. Numeric enums use typed values and declared membership checks; numeric text parsing and ordinal wire encoding are deliberately outside this API. Failed try operations reset out parameters to their D default; callers must check bool, especially when default is a valid member. Display labels and translations remain separate.
+
+Tests cover aliases, sparse numeric values, version_, exact string wire values, malformed inputs and package exports. Existing CI builds/tests core with LDC and DMD. This is a targeted review of enum modules, not an exhaustive audit of every consumer or reflection helper. No legacy APIs removed. Future forwarding requires consumer tests.
