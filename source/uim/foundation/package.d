@@ -32,3 +32,11 @@ public import uim.foundation.numerics : tryNormalize, tryMapRange, isMembership,
     double result;
     assert(tryMapRange(5, 0, 10, 0, 100, result) && result == 50);
 }
+
+public import uim.foundation.strings : NameStyle, tryFormatName;
+
+@safe unittest {
+    string result;
+    assert(tryFormatName("CloudPlatform", NameStyle.snake, result));
+    assert(result == "cloud_platform");
+}
