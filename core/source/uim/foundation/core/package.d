@@ -1,14 +1,20 @@
 /// Minimal portable foundation API.
+/****************************************************************************************************************
+* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*) 
+* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file. 
+* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
+*****************************************************************************************************************/
 module uim.foundation.core;
 
-public import uim.foundation.core.versioning : FoundationVersion, foundationVersion;
+public: 
+    import uim.foundation.core.versioning : FoundationVersion, foundationVersion;
 
-public import uim.foundation.core.clock : IClock, SystemClock, FixedClock;
+    import uim.foundation.core.clock : IClock, SystemClock, FixedClock;
 
-public import uim.foundation.core.identifiers : Id;
-public import uim.foundation.core.uuid : IIdGenerator, UuidGenerator, isUuidText, compactUuid, isNilUuid;
-public import uim.foundation.core.enums : tryParseEnumName, parseEnumName;
+    import uim.foundation.core.identifiers : Id;
+    import uim.foundation.core.uuid : IIdGenerator, UuidGenerator, isUuidText, compactUuid, isNilUuid;
+    import uim.foundation.core.enums : tryParseEnumName, parseEnumName;
 
-public import uim.foundation.core.option : Option;
-public import uim.foundation.core.result : Result;
-public import uim.foundation.core.validation : ValidationSeverity, ValidationIssue, ValidationResult;
+    import uim.foundation.core.option : Option;
+    import uim.foundation.core.result : Result;
+    import uim.foundation.core.validation : ValidationSeverity, ValidationIssue, ValidationResult;
