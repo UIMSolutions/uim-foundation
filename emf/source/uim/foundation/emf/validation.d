@@ -115,7 +115,7 @@ ValidationResult validateUpdate(T)(T before,T after) if(is(T==struct)){
 /// Explicit caller-provided cross-field validators append structured issues.
 /// Exceptions propagate; callbacks are not stored or executed implicitly.
 alias EntityValidator(T)=void delegate(ref const T,ref ValidationResult);
-ValidationResult validateWith(T)(T value,EntityValidator!T[] validators) {
+ValidationResult validateWith(T)(T value,void delegate(ref const T,ref ValidationResult)[] validators) {
     auto report=validateEntity(value);
     foreach(validator;validators){
         enforce(validator !is null,"Missing custom validator");
@@ -149,6 +149,8 @@ unittest{
         if(item.price.raw<1000000)issue(result,"price","custom","Minimum business price");
     };
     assert(!validateWith(m,[custom]).isValid);
+    assert(!validateWith!Material(m,[custom]).isValid);
+    assert(validateWith!Material(m,[]).isValid);
     @Entity("Composite") struct Composite { @Identity int id; @Identity string site; @Required bool active; }
     assert(validateEntity(Composite(1,"A",false)).isValid);
     assert(!validateEntity(Composite(0,"A",false)).isValid);
