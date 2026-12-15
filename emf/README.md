@@ -13,3 +13,5 @@ Change tracking: isolated typed snapshots, field-level changes and explicit acce
 Model catalog: runtime constraints, scale/unit metadata and deterministic JSON export. See [model catalog specification](../docs/architecture/emf-model-catalog-specification-0.1.md).
 
 Model evolution: SHA-256 catalog fingerprint and structured descriptor differences. See [evolution specification](../docs/architecture/emf-model-evolution-specification-0.1.md).
+
+Compatibility analysis: conservative descriptor policy with compatible, reviewRequired and breaking findings. See [compatibility specification](../docs/architecture/emf-model-compatibility-specification-0.1.md).
