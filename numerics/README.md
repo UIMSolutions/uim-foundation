@@ -1,0 +1,7 @@
+# uim-foundation:numerics
+
+Dependency-free checked numeric algorithms: normalization, mapping, fuzzy membership, symmetric approximate comparison and tolerance validation. Exact business decimal arithmetic belongs to types.
+
+Build/test: dub build :numerics --compiler=ldc2; dub test :numerics --compiler=ldc2.
+
+See [Numerics and Types consolidation](../docs/architecture/numerics-types-consolidation-0.1.md).
