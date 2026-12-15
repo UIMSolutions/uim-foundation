@@ -7,3 +7,5 @@ public import uim.foundation.emf.constraints : EntityMinLength, EntityMaxLength,
 public import uim.foundation.emf.validation : validateEntity, validateUpdate, validateWith, EntityValidator;
 
 public import uim.foundation.emf.relationships : RelationshipKind, RelationshipMetadata, OneToOne, OneToMany, ManyToOne, ManyToMany, Composition;
+
+public import uim.foundation.emf.changes : EntityState, FieldChange, ChangeSet, ChangeTracker, snapshotEntity;
