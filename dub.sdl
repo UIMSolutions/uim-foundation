@@ -9,3 +9,6 @@ sourcePaths "source"
 importPaths "source"
 dependency ":core" version="*"
 subPackage "core"
+
+dependency ":collections" version="*"
+subPackage "collections"
