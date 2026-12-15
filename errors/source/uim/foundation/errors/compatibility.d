@@ -2,6 +2,7 @@
 module uim.foundation.errors.compatibility;
 import legacy = uim.foundation.core.errors;
 import legacyResult = uim.foundation.core.result;
+import uim.foundation.core.result : CoreResult = Result;
 import legacyValidation = uim.foundation.core.validation;
 import uim.foundation.errors.error : ErrorCode, ErrorInfo, ErrorCategory, Severity;
 import uim.foundation.errors.result : Result, ResultState;
@@ -45,15 +46,15 @@ bool tryLegacyError(ErrorInfo source,ref legacy.ErrorInfo target){
     return true;
 }
 /// Explicit conversion of the three states. Unsupported failures reject.
-bool tryModernResult(T)(legacyResult.Result!(T,legacy.ErrorInfo) source,ref Result!T target){
+bool tryModernResult(T)(CoreResult!(T,legacy.ErrorInfo) source,ref Result!T target){
     if(!source.isInitialized){target=Result!T.init;return true;}
     if(source.isOk){target=Result!T.success(source.value());return true;}
     ErrorInfo error;
     if(!tryModernError(source.error(),error))return false;
     target=Result!T.failure(error);return true;
 }
-bool tryLegacyResult(T)(Result!T source,ref legacyResult.Result!(T,legacy.ErrorInfo) target){
-    alias R=legacyResult.Result!(T,legacy.ErrorInfo);
+bool tryLegacyResult(T)(Result!T source,ref CoreResult!(T,legacy.ErrorInfo) target){
+    alias R=CoreResult!(T,legacy.ErrorInfo);
     if(source.state==ResultState.uninitialized){target=R.init;return true;}
     if(source.isSuccess){target=R.ok(source.value());return true;}
     legacy.ErrorInfo error;
