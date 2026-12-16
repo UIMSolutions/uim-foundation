@@ -5,4 +5,5 @@
 *****************************************************************************************************************/
 module uim.foundation.core.datatypes.strings.camelize;
 
-public import uim.foundation.strings.camelize;
+public:
+    import uim.foundation.strings.camelize;

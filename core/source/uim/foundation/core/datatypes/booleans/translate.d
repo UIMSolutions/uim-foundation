@@ -15,7 +15,6 @@ pure T translateTo(T)(bool value, T trueValue, T falseValue) {
 }
 
 unittest {
-
   assert(translateTo(true, "Yes", "No") == "Yes");
   assert(translateTo(false, "Yes", "No") == "No");
 

@@ -4,4 +4,6 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.foundation.core.datatypes.strings.pluralize;
-public import uim.foundation.strings.pluralize;
+
+public: 
+    import uim.foundation.strings.pluralize;
