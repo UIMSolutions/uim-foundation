@@ -54,14 +54,19 @@ struct ValidationResult {
 }
 
 @safe unittest {
+    /// 
     ValidationResult result;
     assert(result.isValid);
     result.addWarning("length", "name", "Name is short");
     assert(result.isValid);
+
+    /// 
     ValidationResult errors;
     errors.addError("required", "id", "Identifier required");
     result.merge(errors);
     assert(!result.isValid && result.issues.length == 2);
+
+    ///
     auto snapshot = result.issues;
     snapshot[1].severity = ValidationSeverity.warning;
     assert(!result.isValid);
