@@ -41,3 +41,15 @@ One canonical implementation after migration, explicit representation policy, un
 - Framework search found legacy identifier-related interfaces; exact contracts remain to be inspected. Developer, ERP and Cloud PfM returned no direct Identifier search hits; this is not evidence of absence. Search for alternate ID names and validate builds, including private ERP.
 
 No downstream code was changed. Do not replace domain-specific identity semantics with UUID-only policies.
+
+## Explicit migration bridges
+
+Legacy Id and Identifier retain their nominal types, storage and existing APIs.
+For nonempty tags, Id.toTyped()/Id.fromTyped() bridge to StringId; an empty
+legacy string maps to an unassigned typed value, and the reverse maps to the
+legacy empty sentinel. Empty legacy tags have no bridge. Identifier.toTyped()
+and Identifier.fromTyped() bridge to UuidId, preserving assigned values and
+the nil/unassigned state. No implicit conversions between tags or representations
+are introduced. Use explicit conversions at boundaries while migrating consumers.
+These bridges do not establish ABI or downstream compatibility for replacing
+the legacy types; that requires separate validation.
