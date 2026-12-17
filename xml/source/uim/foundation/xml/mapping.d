@@ -3,7 +3,7 @@ module uim.foundation.xml.mapping;
 import std.traits : isIntegral, isDynamicArray, isInstanceOf, EnumMembers;
 import std.conv : to;
 import std.uuid : UUID;
-import uim.foundation.core.typedidentifier : TypedIdentifier;
+import uim.foundation.types.identifiers.typed : TypedIdentifier;
 import std.exception : enforce;
 import std.string : indexOf;
 import uim.foundation.reflection : fieldNames, hasUDA, attributesOf, getUDAValue, FieldName;
@@ -231,7 +231,7 @@ unittest {
 
 unittest {
     import std.exception : assertThrown;
-    import uim.foundation.core.typedidentifier : StringId, LongId, UuidId, ULongId;
+    import uim.foundation.types.identifiers.typed : StringId, LongId, UuidId, ULongId;
     import uim.foundation.xml.parser : parseXml;
     import uim.foundation.xml.serializer : serializeXml;
     struct Key {

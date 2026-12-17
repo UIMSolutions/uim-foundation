@@ -19,7 +19,7 @@ public:
 
     import uim.foundation.types.units : Dimension, Unit, isUnit, Meter, Kilometer, Centimeter, Millimeter, Kilogram, Gram, Tonne, Second, Minute, Hour, Liter, Milliliter, CubicMeter, Piece, Quantity;
 
-    import uim.foundation.types.identifiers.identifier : Identifier;
+//     import uim.foundation.types.identifiers.identifier : Identifier;
     import uim.foundation.types.numeric.percentage : Percentage;
     import uim.foundation.types.numeric.ratio : Ratio;
     import uim.foundation.types.numeric.tolerance : Tolerance;

@@ -6,7 +6,7 @@
 module uim.foundation.core.datatypes.uuids.convert;
 import std.uuid : UUID;
 import std.string : strip;
-import uim.foundation.core.uuid : compactUuid;
+import uim.foundation.core.datatypes.uuids.uuid : compactUuid;
 import uim.foundation.core.datatypes.uuids.nulls : isUUID;
 
 @safe:

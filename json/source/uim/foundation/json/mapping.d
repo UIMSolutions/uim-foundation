@@ -4,11 +4,11 @@ import std.json : JSONValue, JSONType;
 import std.traits : isIntegral, isDynamicArray, isAssociativeArray, KeyType, ValueType, isFloatingPoint, isInstanceOf;
 import std.math : isFinite;
 import std.uuid : UUID;
-import uim.foundation.core.typedidentifier : TypedIdentifier;
+import uim.foundation.core.datatypes.identifiers.typed : TypedIdentifier;
 import std.conv : to;
 import std.exception : enforce;
 import uim.foundation.reflection : fieldNames, hasUDA, getUDAValue, FieldName;
-import uim.foundation.types : FixedDecimal, Identifier, Quantity;
+import uim.foundation.types.numeric.decimal : FixedDecimal, Identifier, Quantity;
 import uim.foundation.json.conversion : encodeDecimal, decodeDecimal, encodeIdentifier, decodeIdentifier, encodeQuantity, decodeQuantity;
 import uim.foundation.json.value : requireString, tryMember;
 
@@ -196,7 +196,7 @@ unittest {
 
 unittest {
     import std.exception : assertThrown;
-    import uim.foundation.core.typedidentifier : StringId, LongId, ULongId, UuidId;
+    import uim.foundation.types.identifiers.typed : StringId, LongId, ULongId, UuidId;
     import uim.foundation.json.codec : parseDocument, serializeDocument;
     alias Material = StringId!"Material";
     alias Record = LongId!"Record";

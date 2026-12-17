@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 module uim.foundation.emf.metadata;
 import std.exception : enforce;
-import uim.foundation.core.typedidentifier : TypedIdentifier;
+import uim.foundation.types.identifiers.typed : TypedIdentifier;
 import std.traits : fullyQualifiedName;
 import std.traits : isIntegral, isFloatingPoint, isDynamicArray, isAssociativeArray, isInstanceOf;
 import uim.foundation.types : Identifier, FixedDecimal, Quantity;

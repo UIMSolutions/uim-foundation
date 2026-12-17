@@ -5,7 +5,7 @@ import uim.foundation.emf.attributes : Identity, ReadOnly, ModelIgnore;
 import uim.foundation.emf.metadata : describeEntity;
 import uim.foundation.reflection : fieldNames, hasUDA;
 import uim.foundation.types : Identifier, FixedDecimal, Quantity;
-import uim.foundation.core.typedidentifier : TypedIdentifier;
+import uim.foundation.types.identifiers.typed : TypedIdentifier;
 import std.traits : isIntegral, isFloatingPoint, isDynamicArray, isStaticArray, isAssociativeArray, isInstanceOf;
 import std.exception : enforce;
 
@@ -224,7 +224,7 @@ unittest{
 
 unittest {
     import uim.foundation.emf.attributes : Entity;
-    import uim.foundation.core.typedidentifier : TypedIdentifier;
+    import uim.foundation.types.identifiers.typed : TypedIdentifier;
     struct Key { enum isIdentifierKey=true; string company; ushort year; }
     alias DocumentId=TypedIdentifier!("Document",Key);
     @Entity("erp.Document") struct Document { @Identity DocumentId id; string text; }

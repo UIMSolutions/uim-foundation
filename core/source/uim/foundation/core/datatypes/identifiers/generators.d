@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-module uim.foundation.core.identifiergenerators;
+module uim.foundation.core.datatypes.identifiers.generators;
 
-import uim.foundation.core.typedidentifier : TypedIdentifier, UuidId;
-import uim.foundation.core.uuid : generateUuid;
+import uim.foundation.core.datatypes.identifiers.typed : TypedIdentifier, UuidId;
+import uim.foundation.core.datatypes.uuids.uuid : generateUuid;
 import std.exception : enforce;
 import std.uuid : UUID;
 import std.traits : isIntegral;
@@ -61,7 +61,7 @@ if (isIntegral!T) {
 
 unittest {
     import std.exception : assertThrown;
-    import uim.foundation.core.typedidentifier : StringId, LongId;
+    import uim.foundation.core.datatypes.identifiers.typed : StringId, LongId;
     IIdentifierGenerator!("Record", long) seq = new SequenceGenerator!("Record", long)(0);
     assert(seq.newId().value == 0);
     assert(seq.newId().value == 1);

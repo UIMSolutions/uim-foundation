@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-module uim.foundation.types.identifiers.identifier;
+module uim.foundation.core.datatypes.identifiers.identifier;
 import std.uuid : UUID;
-import uim.foundation.core.uuid : generateUuid, isNilUuid;
+import uim.foundation.core.datatypes.uuids.uuid : generateUuid, isNilUuid;
 import std.exception : enforce;
-import uim.foundation.core.typedidentifier : UuidId;
+import uim.foundation.core.datatypes.identifiers.typed : UuidId;
 
 /// Strongly typed UUID. Default initialization represents an unassigned ID.
 struct Identifier(string Tag) if (Tag.length > 0) {

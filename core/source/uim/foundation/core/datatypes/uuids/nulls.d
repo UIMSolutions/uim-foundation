@@ -7,7 +7,7 @@ module uim.foundation.core.datatypes.uuids.nulls;
 
 import std.uuid : UUID;
 import std.string : strip;
-import uim.foundation.core.uuid : isUuidText, isNilUuid;
+import uim.foundation.core.datatypes.uuids.uuid : isUuidText, isNilUuid;
 
 @safe:
 enum NULLID = "00000000-0000-0000-0000-000000000000";

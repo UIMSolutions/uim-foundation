@@ -4,7 +4,7 @@ import std.json : JSONValue;
 import std.exception : enforce;
 import uim.foundation.json.value : requireString, requireMember;
 import uim.foundation.types.numeric.decimal : FixedDecimal;
-import uim.foundation.types.identifiers.identifier : Identifier;
+import uim.foundation.core.datatypes.identifiers.identifier : Identifier;
 import uim.foundation.types.units.quantity : Quantity;
 import uim.foundation.errors.error : ErrorInfo, ErrorCode, ErrorCategory, Severity;
 

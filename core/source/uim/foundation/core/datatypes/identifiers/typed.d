@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-module uim.foundation.core.typedidentifier;
+module uim.foundation.core.datatypes.identifiers.typed;
 
 import std.uuid : UUID;
-import uim.foundation.core.uuid : isNilUuid;
+import uim.foundation.core.datatypes.uuids.uuid : isNilUuid;
 import std.traits : isIntegral, Fields;
 import std.meta : allSatisfy;
 import std.exception : enforce;
