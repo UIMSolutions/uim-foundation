@@ -5,6 +5,7 @@ import uim.foundation.emf.attributes : Identity, ReadOnly, ModelIgnore;
 import uim.foundation.emf.metadata : describeEntity;
 import uim.foundation.reflection : fieldNames, hasUDA;
 import uim.foundation.types : Identifier, FixedDecimal, Quantity;
+import uim.foundation.core.typedidentifier : TypedIdentifier;
 import std.traits : isIntegral, isFloatingPoint, isDynamicArray, isStaticArray, isAssociativeArray, isInstanceOf;
 import std.exception : enforce;
 
@@ -12,7 +13,7 @@ import std.exception : enforce;
 /// No generic class/pointer copying or arbitrary struct memory comparison.
 private enum supported(T) = is(T == string) || is(T == bool) ||
     is(T == enum) || isIntegral!T || isFloatingPoint!T ||
-    isInstanceOf!(Identifier,T) || isInstanceOf!(FixedDecimal,T) ||
+    isInstanceOf!(Identifier,T) || isInstanceOf!(TypedIdentifier,T) || isInstanceOf!(FixedDecimal,T) ||
     isInstanceOf!(Quantity,T);
 
 private T copyValue(T)(T value,size_t depth){
@@ -219,4 +220,19 @@ unittest{
     auto insertion=ChangeTracker!Material.added(m).detectChanges(m);
     assert(insertion.state==EntityState.added&&insertion.fields.length==7);
     assertThrown(insertion.original());
+}
+
+unittest {
+    import uim.foundation.emf.attributes : Entity;
+    import uim.foundation.core.typedidentifier : TypedIdentifier;
+    struct Key { enum isIdentifierKey=true; string company; ushort year; }
+    alias DocumentId=TypedIdentifier!("Document",Key);
+    @Entity("erp.Document") struct Document { @Identity DocumentId id; string text; }
+    auto d=Document(DocumentId.fromValue(Key("1000",2026)),"old");
+    auto tracker=ChangeTracker!Document(d);
+    assert(!tracker.detectChanges(d).hasChanges);
+    d.id=DocumentId.fromValue(Key("2000",2026));
+    auto changes=tracker.detectChanges(d);
+    assert(changes.fields.length==1 && changes.fields[0].identity);
+    assert(changes.oldValue!"id"().value.company=="1000");
 }
