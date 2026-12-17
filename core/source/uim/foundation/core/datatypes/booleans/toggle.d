@@ -13,19 +13,6 @@ import std.array : array;
 @safe:
 
 /**
-  * Toggles each boolean value in the given array.
-  *
-  * Params:
-  *   values = An array of boolean values to toggle.
-  *
-  * Returns:
-  *   A new array with each boolean value toggled.
-**/
-bool[] toggle(bool[] values) {
-  return values.map!(v => toggle(v)).array;
-}
-
-/**
   * Toggles a single boolean value.
   *
   * Params:
@@ -39,6 +26,26 @@ bool toggle(bool value) {
 }
 ///
 unittest {
+  assert(toggle(true) == false);
+  assert(toggle(false) == true);
+}
+
+/**
+  * Toggles each boolean value in the given array.
+  *
+  * Params:
+  *   values = An array of boolean values to toggle.
+  *
+  * Returns:
+  *   A new array with each boolean value toggled.
+**/
+bool[] toggle(bool[] values) {
+  return values.map!toggle.array;
+}
+///
+unittest {
+  assert(toggle(true) == false);
+  assert(toggle(false) == true);
 
   auto boolArray = [true, false, true, true, false];
   auto toggledArray = boolArray.toggle();
@@ -48,8 +55,5 @@ unittest {
   assert(toggledArray[2] == false);
   assert(toggledArray[3] == false);
   assert(toggledArray[4] == true);
-
-  assert(toggle(true) == false);
-  assert(toggle(false) == true);
 }
 
