@@ -20,7 +20,7 @@ struct Identifier(string Tag) if (Tag.length > 0) {
     UUID value() const { return id.value; }
     string toString() const { return id.toString(); }
     bool opEquals(ref const Identifier other) const { return id == other.id; }
-    /// Explicit migration without changing nominal type or legacy layout.
+    /// Explicit value migration; no ABI or historical layout guarantee.
     UuidId!Tag toTyped() const {
         return isAssigned() ? UuidId!Tag.fromValue(id.value()) : UuidId!Tag.init;
     }
