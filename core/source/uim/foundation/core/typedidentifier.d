@@ -90,3 +90,47 @@ unittest {
     assertThrown(Order.parse("invalid"));
     assertThrown(Order.parse("18446744073709551616"));
 }
+
+/// Regression coverage for compiler-generated structural equality and hashing.
+/// Do not introduce custom hash algorithms where D already supplies them.
+unittest {
+    import object : hashOf;
+    alias Material = StringId!"Material";
+    alias Record = LongId!"Record";
+    alias Event = UuidId!"Event";
+
+    auto a = Material.parse("000123");
+    auto b = Material.fromValue("000123");
+    auto c = Material.parse("123");
+    assert(a == b);
+    assert(a != c);
+    assert(hashOf(a) == hashOf(b));
+    assert(Material.init == Material.init);
+    assert(hashOf(Material.init) == hashOf(Material.init));
+
+    int[Material] materials;
+    materials[a] = 1;
+    materials[b] = 2;
+    materials[c] = 3;
+    assert(materials.length == 2);
+    assert(materials[a] == 2 && materials[c] == 3);
+
+    auto zero = Record.fromValue(0);
+    assert(zero != Record.init);
+    int[Record] records;
+    records[Record.init] = 1;
+    records[zero] = 2;
+    records[Record.fromValue(-1)] = 3;
+    assert(records.length == 3);
+    assert(records[Record.parse("0")] == 2);
+    assert(records[Record.init] == 1);
+
+    auto event = Event.parse("12345678-1234-1234-1234-123456789abc");
+    auto equivalent = Event.parse("12345678-1234-1234-1234-123456789ABC");
+    assert(event == equivalent);
+    assert(hashOf(event) == hashOf(equivalent));
+    int[Event] events;
+    events[event] = 1;
+    events[equivalent] = 2;
+    assert(events.length == 1 && events[event] == 2);
+}
