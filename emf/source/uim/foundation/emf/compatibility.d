@@ -105,7 +105,7 @@ private CompatibilityFinding classify(ModelChange change){
                     auto level=constraintLevel(change.previous,change.current);
                     assign(level,level==L.breaking?"Constraint tightened":level==L.compatible?"Constraint unchanged or relaxed":"Unknown constraint semantics");
                     break;
-                case "externalName":case "identity":case "kind":case "identifierTag":case "scale":case "unit":case "relationship":
+                case "externalName":case "identity":case "kind":case "identifierTag":case "identifierType":case "scale":case "unit":case "relationship":
                     assign(L.breaking,"Structural field contract changed");break;
                 case "typeName":
                     assign(L.reviewRequired,"Compiler display type changed; type compatibility unproven");break;
