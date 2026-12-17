@@ -9,3 +9,5 @@ importPaths "source"
 dependency "uim-foundation:types" path=".."
 dependency "uim-foundation:errors" path=".."
 dependency "uim-foundation:reflection" path=".."
+
+dependency "uim-foundation:core" path=".."
