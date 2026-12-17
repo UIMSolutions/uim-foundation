@@ -57,6 +57,8 @@ private T readScalar(T)(string text) {
         throw new Exception("Unknown enum");
     } else static if(isIntegral!T)return text.to!T;
     else static if(isInstanceOf!(FixedDecimal,T)||isInstanceOf!(Identifier,T))return T.parse(text);
+    else static if(scalarIdentifier!T)return T.parse(text);
+    else static if(is(T == UUID))return UUID(text);
     else static assert(false,"Unsupported XML scalar");
 }
 private bool whitespace(string text){
