@@ -1,0 +1,43 @@
+# Identifier consolidation 0.1
+
+Status: Proposed; no existing contract superseded until migration is validated.
+
+## Current contracts
+
+- core.identifiers.Id!kind: public mutable string value, empty sentinel, no validation.
+- types.identifiers.Identifier!Tag: private UUID, nonempty tag, nil reserved for unassigned, checked value access, parsing and random generation.
+- core.uuid: injectable textual IIdGenerator and UUID helpers backed by Phobos.
+- Legacy UUID wrappers retain their distinct parsing and formatting contracts.
+
+These are overlapping abstractions, not interchangeable implementations.
+
+## Target
+
+One canonical typed identifier abstraction in core, parameterized by tag and representation, with explicit validation and assignment policy. UUID remains the default candidate. Text and integer representations require explicit semantics; zero must not silently become an invalid business key. Keep domain-specific validation outside core. Prefer std.uuid for UUID operations. Generation is separate from value semantics; support injectable typed generation without breaking the existing textual generator.
+
+## Migration gates
+
+1. Inventory downstream usage in Foundation, Framework, Domains, Developer, Neko and Cloud PfM. Private consumers require authorized validation.
+2. Prototype the canonical type and test tag isolation, assignment state, equality, parsing, hashing, invalid input and representation-specific behavior.
+3. Preserve existing Id and Identifier APIs until source compatibility is proven. In particular public field mutation and checked UUID access differ. Do not assume aliases preserve template matching.
+4. JSON mapping uses isInstanceOf!(Identifier,T), T.tag and UUID-specific decoding; preserve wire format and reject unsupported representations until explicit codecs exist. Inspect schema generation as well.
+5. XML mapping uses template detection, toString and parse; preserve UUID wire behavior.
+6. EMF metadata, relationship tags, validation and change tracking depend on Identifier, tag and isAssigned. Validate all these contracts and model identity behavior.
+7. Run all Foundation CI, downstream builds and private ERP validation before switching public exports. No removal or deprecation until migration evidence is recorded.
+
+## Non-goals
+
+No new UUID implementation, no automatic conversion between tags, no implicit conversion between text and UUID, no persistence or authentication semantics. No changes to existing wire formats in this documentation batch.
+
+## Acceptance
+
+One canonical implementation after migration, explicit representation policy, unchanged existing UUID serialization, deterministic injectable generators, no dependency cycles, passing regression and ecosystem tests. This proposal does not claim that downstream compatibility has already been verified.
+
+## Downstream inventory (initial)
+
+- Neko Platform backend/source/neko/platform/domain/types/id.d duplicates the textual Id template (public string value, empty check and formatting). Preserve ServiceId, TransferId, AccountId and FileId aliases in the domain; verify nominal type identity and dependency pins before replacing implementation.
+- Neko Platform backend/source/neko/platform/ports/services/idgenerator.d duplicates the textual IIdGenerator contract. Check implementations and mocks before aliasing the interface.
+- UIM Domains domain/source/uim/domain/types/ids/user.d and common/source/uim/domains/common/globalaccounts/id.d use IdMixin and nominal structs. domain/source/uim/domain/types/ids/helper.d already provides toFoundationId/fromFoundationId with fullyQualifiedName tags and tests for type isolation and empty values. Preserve this bridge until mixin behavior and all consumers are inventoried. Files inspected at the indexed default-branch commit because main is not available in that repository.
+- Framework search found legacy identifier-related interfaces; exact contracts remain to be inspected. Developer, ERP and Cloud PfM returned no direct Identifier search hits; this is not evidence of absence. Search for alternate ID names and validate builds, including private ERP.
+
+No downstream code was changed. Do not replace domain-specific identity semantics with UUID-only policies.
