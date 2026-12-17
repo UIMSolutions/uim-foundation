@@ -24,6 +24,7 @@ unittest {
     import std.exception : assertThrown;
     alias ProductId = Identifier!"Product";
     alias MaterialId = Identifier!"Material";
+    assert(!is(ProductID == MaterialId));
     auto product = ProductId.parse("12345678-1234-1234-1234-123456789abc");
     assert(product.isAssigned());
     assert(product.toString() == "12345678-1234-1234-1234-123456789abc");
