@@ -12,6 +12,8 @@ import std.algorithm : all, any, startsWith;
 /**
   Checks if all strings in the array start with the specified text.
   
+  Empty arrays and empty search text return false.
+
   Params:
     values = The array of strings to check.
     text = The text to check for at the start of each string.
@@ -37,6 +39,8 @@ unittest {
 /**
   Checks if any string in the array starts with the specified text.
   
+  Empty arrays and empty search text return false.
+
   Params:
     values = The array of strings to check.
     text = The text to check for at the start of each string.
@@ -59,3 +63,15 @@ unittest {
   assert(anyStartsWith(testValues, "banana") == false);
 }
 
+
+/// Preserve the existing empty-input and case-sensitive contract.
+unittest {
+  assert(!allStartsWith(null, "a"));
+  assert(!anyStartsWith(null, "a"));
+  assert(!allStartsWith(["a"], ""));
+  assert(!anyStartsWith(["a"], ""));
+  assert(!allStartsWith(["a", "b"], "a"));
+  assert(anyStartsWith(["a", "b"], "a"));
+  assert(!anyStartsWith(["A"], "a"));
+  assert(allStartsWith(["ä", "ä"], "ä"));
+}

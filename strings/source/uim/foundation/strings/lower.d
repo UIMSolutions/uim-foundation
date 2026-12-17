@@ -52,3 +52,12 @@ unittest {
   assert(lower("FOO bar") == "foo bar");
   assert(lower("MiXeD CaSe") == "mixed case");
 }
+
+/// Unicode and empty-input regression coverage.
+unittest {
+  assert(lower("ÄÖÜ") == "äöü");
+  assert(lower("ÜBER") == "über");
+  assert(lower("") == "");
+  assert(lower(cast(string[]) null).length == 0);
+  assert(lower(["Ä", "", "Ö"]) == ["ä", "", "ö"]);
+}

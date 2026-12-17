@@ -12,6 +12,8 @@ import std.algorithm : all, any, endsWith;
 /**
   Checks if all strings in the array end with the specified text.
   
+  Empty arrays and empty search text return false.
+
   Params:
       values = The array of strings to check.
       text = The text to check for at the end of each string.
@@ -37,6 +39,8 @@ unittest {
 /**
   Checks if any string in the array ends with the specified text.
   
+  Empty arrays and empty search text return false.
+
   Params:
       values = The array of strings to check.
       text = The text to check for at the end of each string.
@@ -57,4 +61,16 @@ unittest {
 
   assert(anyEndsWith(testValues, ".png") == true);
   assert(anyEndsWith(testValues, ".pdf") == false);
+}
+
+/// Preserve the existing empty-input and case-sensitive contract.
+unittest {
+  assert(!allEndsWith(null, "a"));
+  assert(!anyEndsWith(null, "a"));
+  assert(!allEndsWith(["a"], ""));
+  assert(!anyEndsWith(["a"], ""));
+  assert(!allEndsWith(["a", "b"], "a"));
+  assert(anyEndsWith(["a", "b"], "a"));
+  assert(!anyEndsWith(["A"], "a"));
+  assert(allEndsWith(["ä", "ä"], "ä"));
 }
