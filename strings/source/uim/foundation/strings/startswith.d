@@ -32,8 +32,6 @@ unittest {
 
   assert(allStartsWith(testValues[0 .. 2], "apple") == true);
   assert(allStartsWith(testValues, "apple") == true);
-  assert(anyStartsWith(testValues, "apple") == true);
-  assert(anyStartsWith(testValues, "banana") == false);
 }
 
 /**
@@ -57,8 +55,6 @@ bool anyStartsWith(string[] values, string text) {
 unittest {
   auto testValues = ["apple_pie", "apple_crisp", "apple_sauce"];
 
-  assert(allStartsWith(testValues[0 .. 2], "apple") == true);
-  assert(allStartsWith(testValues, "apple") == true);
   assert(anyStartsWith(testValues, "apple") == true);
   assert(anyStartsWith(testValues, "banana") == false);
 }
