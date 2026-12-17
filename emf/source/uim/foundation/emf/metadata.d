@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 module uim.foundation.emf.metadata;
 import std.exception : enforce;
+import uim.foundation.core.typedidentifier : TypedIdentifier;
+import std.traits : fullyQualifiedName;
 import std.traits : isIntegral, isFloatingPoint, isDynamicArray, isAssociativeArray, isInstanceOf;
 import uim.foundation.types : Identifier, FixedDecimal, Quantity;
 import uim.foundation.reflection : fieldNames, fieldTypes, hasUDA, attributesOf, getUDAValue, Identity, FieldName;
@@ -26,6 +28,7 @@ struct EntityField {
     bool hasScale;
     uint scale;
     string unitSymbol;
+    string identifierType;
 }
 struct EntityMetadata {
     string name;
@@ -61,7 +64,7 @@ private FieldKind classify(T)(){
     else static if(is(T==enum))return FieldKind.enumeration;
     else static if(isIntegral!T)return FieldKind.integer;
     else static if(isFloatingPoint!T)return FieldKind.floating;
-    else static if(isInstanceOf!(Identifier,T))return FieldKind.identifier;
+    else static if((isInstanceOf!(Identifier,T)||isInstanceOf!(TypedIdentifier,T)))return FieldKind.identifier;
     else static if(isInstanceOf!(FixedDecimal,T))return FieldKind.decimal;
     else static if(isInstanceOf!(Quantity,T))return FieldKind.quantity;
     else static if(isDynamicArray!T)return FieldKind.sequence;
@@ -95,7 +98,7 @@ package void validateMetadata(EntityMetadata metadata){
             enforce(rel.kind==RelationshipKind.composition||
                 rel.multiple==(rel.kind==RelationshipKind.oneToMany||rel.kind==RelationshipKind.manyToMany),
                 "Relationship cardinality mismatch");
-            if(!rel.multiple)enforce(field.identifierTag==rel.identifierTag,"Relationship identifier mismatch");
+            if(!rel.multiple)enforce(field.identifierTag==rel.identifierTag && field.identifierType==rel.identifierType,"Relationship identifier mismatch");
         }
         if(field.identity){
             ++identities;
@@ -122,7 +125,11 @@ EntityMetadata describeEntity(T)() if(is(T==struct)){
                 F.stringof,classify!F(),identity,identity||hasUDA!(member,Required),
                 hasUDA!(member,ReadOnly),getUDAValue!(member,Label,""),
                 getUDAValue!(member,Description,""));
-            static if(isInstanceOf!(Identifier,F))result.fields[$-1].identifierTag=F.tag;
+            static if(isInstanceOf!(Identifier,F)||isInstanceOf!(TypedIdentifier,F)){
+                result.fields[$-1].identifierTag=F.tag;
+                static if(isInstanceOf!(TypedIdentifier,F))
+                    result.fields[$-1].identifierType=fullyQualifiedName!F;
+            }
             static if(isInstanceOf!(FixedDecimal,F)){
                 result.fields[$-1].hasScale=true;
                 result.fields[$-1].scale=F.scale;
@@ -162,18 +169,22 @@ EntityMetadata describeEntity(T)() if(is(T==struct)){
                     else enum kind=RelationshipKind.composition;
                     static if(isDynamicArray!F&&!is(F==string)){
                         alias Item=typeof(F.init[0]);
-                        static assert(isInstanceOf!(Identifier,Item),"Relationship array requires typed identifiers");
+                        static assert(isInstanceOf!(Identifier,Item)||isInstanceOf!(TypedIdentifier,Item),"Relationship array requires typed identifiers");
                         enum multiple=true;
                         enum tag=Item.tag;
+                        static if(isInstanceOf!(TypedIdentifier,Item)) enum idType=fullyQualifiedName!Item;
+                        else enum idType="";
                     }else{
-                        static assert(isInstanceOf!(Identifier,F),"Relationship requires typed identifier");
+                        static assert(isInstanceOf!(Identifier,F)||isInstanceOf!(TypedIdentifier,F),"Relationship requires typed identifier");
                         enum multiple=false;
                         enum tag=F.tag;
+                        static if(isInstanceOf!(TypedIdentifier,F)) enum idType=fullyQualifiedName!F;
+                        else enum idType="";
                     }
                     static assert(kind==RelationshipKind.composition||
                         multiple==(kind==RelationshipKind.oneToMany||kind==RelationshipKind.manyToMany),
                         "Relationship cardinality does not match field type");
-                    result.fields[$-1].relationship=RelationshipMetadata(kind,attributesOf!(member,A)[0].target,tag,multiple);
+                    result.fields[$-1].relationship=RelationshipMetadata(kind,attributesOf!(member,A)[0].target,tag,multiple,idType);
                 }
             }}
         }else static if(hasUDA!(member,Identity)){
