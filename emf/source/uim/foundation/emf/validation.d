@@ -5,6 +5,7 @@ import uim.foundation.emf.metadata : describeEntity;
 import uim.foundation.emf.constraints;
 import uim.foundation.reflection : fieldNames, hasUDA, attributesOf;
 import uim.foundation.types : Identifier, FixedDecimal, Quantity;
+import uim.foundation.core.typedidentifier : TypedIdentifier;
 import uim.foundation.errors : ValidationResult, ErrorInfo, ErrorCode, ErrorCategory;
 import std.traits : isIntegral, isDynamicArray, isAssociativeArray, isInstanceOf;
 import std.bigint : BigInt;
@@ -15,7 +16,7 @@ private void issue(ref ValidationResult report,string path,string code,string me
     report.add(path,ErrorInfo(ErrorCode("emf."~code),message,ErrorCategory.validation));
 }
 private bool assigned(T)(T value){
-    static if(isInstanceOf!(Identifier,T))return value.isAssigned;
+    static if(isInstanceOf!(Identifier,T)||isInstanceOf!(TypedIdentifier,T))return value.isAssigned;
     else static if(is(T==string)||isDynamicArray!T||isAssociativeArray!T)return value.length!=0;
     else static if(is(T==class)||is(T==interface)||is(T==P*,P))return value !is null;
     else return true; // Value fields always present; zero and false are legitimate.
@@ -154,4 +155,25 @@ unittest{
     @Entity("Composite") struct Composite { @Identity int id; @Identity string site; @Required bool active; }
     assert(validateEntity(Composite(1,"A",false)).isValid);
     assert(!validateEntity(Composite(0,"A",false)).isValid);
+}
+
+unittest {
+    import uim.foundation.core.typedidentifier : LongId,StringId,TypedIdentifier;
+    struct Key { enum isIdentifierKey=true; string company; ushort year; }
+    alias DocumentId=TypedIdentifier!("Document",Key);
+    @Entity("erp.Record") struct Record {
+        @Identity LongId!"Record" id;
+        @Required StringId!"Material" material;
+        @Required DocumentId document;
+    }
+    Record r;
+    assert(!validateEntity(r).isValid);
+    r.id=LongId!"Record".fromValue(0);
+    r.material=StringId!"Material".parse("000123");
+    r.document=DocumentId.fromValue(Key("1000",2026));
+    assert(validateEntity(r).isValid);
+    auto changed=r;
+    changed.id=LongId!"Record".fromValue(1);
+    assert(!validateUpdate(r,changed).isValid);
+    assert(validateUpdate(r,r).isValid);
 }

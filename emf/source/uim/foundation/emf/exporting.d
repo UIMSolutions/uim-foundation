@@ -25,6 +25,7 @@ JSONValue exportEntity(EntityMetadata model){
         if(field.labelKey.length)f["labelKey"]=JSONValue(field.labelKey);
         if(field.descriptionKey.length)f["descriptionKey"]=JSONValue(field.descriptionKey);
         if(field.identifierTag.length)f["identifierTag"]=JSONValue(field.identifierTag);
+        if(field.identifierType.length)f["identifierType"]=JSONValue(field.identifierType);
         if(field.hasScale)f["scale"]=JSONValue(field.scale);
         if(field.unitSymbol.length)f["unit"]=JSONValue(field.unitSymbol);
         JSONValue[string] constraints;
@@ -41,6 +42,7 @@ JSONValue exportEntity(EntityMetadata model){
             relationship["kind"]=JSONValue(rel.kind.to!string);
             relationship["target"]=JSONValue(rel.target);
             relationship["identifierTag"]=JSONValue(rel.identifierTag);
+            if(rel.identifierType.length)relationship["identifierType"]=JSONValue(rel.identifierType);
             relationship["multiple"]=JSONValue(rel.multiple);
             f["relationship"]=JSONValue(relationship);
         }

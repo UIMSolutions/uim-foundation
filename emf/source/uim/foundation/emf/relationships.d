@@ -13,4 +13,5 @@ struct RelationshipMetadata {
     string target;
     string identifierTag;
     bool multiple;
+    string identifierType;
 }
