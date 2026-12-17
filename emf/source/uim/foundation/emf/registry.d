@@ -116,7 +116,7 @@ unittest{
 unittest {
     import uim.foundation.emf.attributes : Entity,Identity;
     import uim.foundation.emf.relationships : ManyToOne,OneToMany;
-    import uim.foundation.types.identifiers.typed : StringId,LongId,TypedIdentifier;
+    import uim.foundation.core.datatypes.identifiers.typed : StringId,LongId,TypedIdentifier;
     @Entity("erp.Material") struct Material { @Identity StringId!"Material" id; }
     @Entity("erp.Stock") struct Stock {
         @Identity LongId!"Stock" id;

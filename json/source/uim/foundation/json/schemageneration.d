@@ -179,7 +179,7 @@ unittest {
 }
 
 unittest {
-    import uim.foundation.types.identifiers.typed : StringId, LongId;
+    import uim.foundation.core.datatypes.identifiers.typed : StringId, LongId;
     import uim.foundation.json.mapping : toJSON;
     import uim.foundation.json.schema : validateSchema;
     struct Key {

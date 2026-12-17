@@ -196,7 +196,7 @@ unittest {
 
 unittest {
     import std.exception : assertThrown;
-    import uim.foundation.types.identifiers.typed : StringId, LongId, ULongId, UuidId;
+    import uim.foundation.core.datatypes.identifiers.typed : StringId, LongId, ULongId, UuidId;
     import uim.foundation.json.codec : parseDocument, serializeDocument;
     alias Material = StringId!"Material";
     alias Record = LongId!"Record";
