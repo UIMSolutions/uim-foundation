@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 module uim.foundation.types.identifiers.identifier;
 import std.uuid : UUID;
-import uim.foundation.core.uuid : generateUuid;
+import uim.foundation.core.uuid : generateUuid, isNilUuid;
+import std.exception : enforce;
 import uim.foundation.core.typedidentifier : UuidId;
 
 /// Strongly typed UUID. Default initialization represents an unassigned ID.
@@ -19,6 +20,13 @@ struct Identifier(string Tag) if (Tag.length > 0) {
     UUID value() const { return id.value; }
     string toString() const { return id.toString(); }
     bool opEquals(ref const Identifier other) const { return id == other.id; }
+    /// Explicit migration without changing nominal type or legacy layout.
+    UuidId!Tag toTyped() const {
+        return isAssigned() ? UuidId!Tag.fromValue(id) : UuidId!Tag.init;
+    }
+    static Identifier fromTyped(UuidId!Tag source) {
+        return source.isAssigned ? fromUUID(source.value()) : Identifier.init;
+    }
 }
 unittest {
     import std.exception : assertThrown;
@@ -36,12 +44,12 @@ unittest {
 }
 
 unittest {
-    alias Legacy = Identifier!"Material";
-    auto a = Legacy.parse("12345678-1234-1234-1234-123456789abc");
-    auto b = Legacy.fromUUID(a.value());
-    assert(a == b);
-    assert(a.toString() == b.toString());
-    Legacy emptyA, emptyB;
-    assert(emptyA == emptyB);
-    assert(emptyA != a);
+    alias Old = Identifier!"Product";
+    auto old = Old.parse("12345678-1234-1234-1234-123456789abc");
+    auto restored = Old.fromTyped(old.toTyped());
+    assert(restored == old);
+    assert(restored.toString() == old.toString());
+    assert(!Old.init.toTyped().isAssigned);
+    assert(!Old.fromTyped(Old.init.toTyped()).isAssigned);
+    static assert(!__traits(compiles, Old.fromTyped(UuidId!"Other".init)));
 }
