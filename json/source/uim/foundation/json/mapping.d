@@ -3,6 +3,8 @@ module uim.foundation.json.mapping;
 import std.json : JSONValue, JSONType;
 import std.traits : isIntegral, isDynamicArray, isAssociativeArray, KeyType, ValueType, isFloatingPoint, isInstanceOf;
 import std.math : isFinite;
+import std.uuid : UUID;
+import uim.foundation.core.typedidentifier : TypedIdentifier;
 import std.conv : to;
 import std.exception : enforce;
 import uim.foundation.reflection : fieldNames, hasUDA, getUDAValue, FieldName;
@@ -23,6 +25,38 @@ T fromJSON(T)(JSONValue value, size_t maxDepth = 64) {
     return decode!T(value, maxDepth);
 }
 
+// Only called for representations admitted by TypedIdentifier.
+private JSONValue encodeTypedKey(T)(T value, size_t depth) {
+    static if (is(T == UUID)) return JSONValue(value.toString());
+    else static if (is(T == struct)) {
+        enforce(depth > 0, "Mapping depth exceeded");
+        JSONValue[string] fields;
+        static foreach (name; fieldNames!T) {{
+            static assert(__traits(getProtection, __traits(getMember,T,name)) == "public",
+                "Composite JSON keys require public fields");
+            fields[name] = encodeTypedKey(__traits(getMember,value,name), depth-1);
+        }}
+        return JSONValue(fields);
+    } else return encode(value, depth);
+}
+
+private T decodeTypedKey(T)(JSONValue value, size_t depth) {
+    static if (is(T == UUID)) return UUID(requireString(value));
+    else static if (is(T == struct)) {
+        enforce(depth > 0 && value.type == JSONType.object, "Expected composite key object");
+        enforce(value.object.length == fieldNames!T.length, "Unexpected composite key fields");
+        T result;
+        static foreach (name; fieldNames!T) {{
+            static assert(__traits(getProtection, __traits(getMember,T,name)) == "public",
+                "Composite JSON keys require public fields");
+            JSONValue item;
+            enforce(tryMember(value,name,item), "Missing composite key field");
+            __traits(getMember,result,name) = decodeTypedKey!(typeof(__traits(getMember,result,name)))(item,depth-1);
+        }}
+        return result;
+    } else return decode!T(value,depth);
+}
+
 private JSONValue encode(T)(T value, size_t depth) {
     static if (is(T == string)) return JSONValue(value);
     else static if (is(T == bool)) return JSONValue(value);
@@ -33,6 +67,7 @@ private JSONValue encode(T)(T value, size_t depth) {
         return JSONValue(cast(double)value);
     } else static if (isInstanceOf!(FixedDecimal,T)) return encodeDecimal(value);
     else static if (isInstanceOf!(Identifier,T)) return encodeIdentifier(value);
+    else static if (isInstanceOf!(TypedIdentifier,T)) return encodeTypedKey(value.value(), depth);
     else static if (isInstanceOf!(Quantity,T)) return encodeQuantity(value);
     else static if (isDynamicArray!T) {
         enforce(depth>0,"Mapping depth exceeded");
@@ -84,6 +119,7 @@ private T decode(T)(JSONValue value,size_t depth) {
         return result;
     } else static if (isInstanceOf!(FixedDecimal,T)) return decodeDecimal!(T.scale)(value);
     else static if (isInstanceOf!(Identifier,T)) return decodeIdentifier!(T.tag)(value);
+    else static if (isInstanceOf!(TypedIdentifier,T)) return T.fromValue(decodeTypedKey!(T.Representation)(value, depth));
     else static if (isInstanceOf!(Quantity,T)) return decodeQuantity!(T.UnitType,T.Value.scale)(value);
     else static if (isDynamicArray!T) {
         enforce(depth>0 && value.type==JSONType.array,"Expected array within depth limit");
@@ -156,4 +192,40 @@ unittest {
     assertThrown(toJSON(double.infinity));
     struct PrivateModel { int field; }
     static assert(!__traits(compiles,toJSON(PrivateModel.init)));
+}
+
+unittest {
+    import std.exception : assertThrown;
+    import uim.foundation.core.typedidentifier : StringId, LongId, ULongId, UuidId;
+    import uim.foundation.json.codec : parseDocument, serializeDocument;
+    alias Material = StringId!"Material";
+    alias Record = LongId!"Record";
+    alias Unsigned = ULongId!"Record";
+    alias Event = UuidId!"Event";
+    assert(toJSON(Material.parse("000123")).str == "000123");
+    assert(fromJSON!Material(JSONValue("000123")).value == "000123");
+    assert(fromJSON!Record(toJSON(Record.fromValue(0))).value == 0);
+    assert(fromJSON!Unsigned(parseDocument(serializeDocument(toJSON(Unsigned.fromValue(ulong.max))))).value == ulong.max);
+    assertThrown(fromJSON!Material(JSONValue(123)));
+    assertThrown(fromJSON!Record(JSONValue("123")));
+    assertThrown(fromJSON!Record(JSONValue(1.5)));
+    assertThrown(fromJSON!Record(JSONValue.init));
+    assertThrown(toJSON(Material.init));
+    auto event = Event.parse("12345678-1234-1234-1234-123456789abc");
+    assert(fromJSON!Event(toJSON(event)) == event);
+    struct Key {
+        enum isIdentifierKey = true;
+        string company;
+        ushort year;
+        string document;
+    }
+    alias Document = TypedIdentifier!("Document", Key);
+    auto doc = Document.fromValue(Key("1000", 2026, "0004711"));
+    auto wire = toJSON(doc);
+    assert(wire["document"].str == "0004711");
+    assert(fromJSON!Document(parseDocument(serializeDocument(wire))) == doc);
+    assertThrown(fromJSON!Document(parseDocument(`{"company":"1000","year":2026}`)));
+    assertThrown(fromJSON!Document(parseDocument(`{"company":"1000","year":2026,"extra":"x"}`)));
+    assertThrown(fromJSON!Document(wire,0));
+    assertThrown(toJSON(doc,0));
 }
