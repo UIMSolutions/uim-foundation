@@ -27,10 +27,14 @@ unittest {
 
 /// Translates boolean to defined values
 pure T[] translateTo(T)(bool[] values, T trueValue, T falseValue) {
-  return values.map!(v => translateTo(v, trueValue, falseValue)).array;
+  auto result = new T[values.length];
+  foreach (i, value; values)
+    result[i] = translateTo(value, trueValue, falseValue);
+  return result;
 }
 ///
 unittest {
+  assert(translateTo(cast(bool[]) null, 1, 0).length == 0);
   auto boolArray = [true, false, true, true, false];
   auto translatedArray = translateTo(boolArray, "Yes", "No");
   assert(translatedArray.length == boolArray.length);
