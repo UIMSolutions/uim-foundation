@@ -22,7 +22,7 @@ struct Identifier(string Tag) if (Tag.length > 0) {
     bool opEquals(ref const Identifier other) const { return id == other.id; }
     /// Explicit migration without changing nominal type or legacy layout.
     UuidId!Tag toTyped() const {
-        return isAssigned() ? UuidId!Tag.fromValue(id) : UuidId!Tag.init;
+        return isAssigned() ? UuidId!Tag.fromValue(id.value()) : UuidId!Tag.init;
     }
     static Identifier fromTyped(UuidId!Tag source) {
         return source.isAssigned ? fromUUID(source.value()) : Identifier.init;
