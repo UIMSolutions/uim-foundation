@@ -8,7 +8,7 @@ import uim.foundation.core.datatypes.identifiers.typed : TypedIdentifier;
 import std.conv : to;
 import std.exception : enforce;
 import uim.foundation.reflection : fieldNames, hasUDA, getUDAValue, FieldName;
-import uim.foundation.types.numeric.decimal : FixedDecimal, Identifier, Quantity;
+import uim.foundation.types : FixedDecimal, Identifier, Quantity;
 import uim.foundation.json.conversion : encodeDecimal, decodeDecimal, encodeIdentifier, decodeIdentifier, encodeQuantity, decodeQuantity;
 import uim.foundation.json.value : requireString, tryMember;
 
