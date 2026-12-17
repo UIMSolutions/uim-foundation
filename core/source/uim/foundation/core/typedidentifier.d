@@ -90,3 +90,27 @@ unittest {
     assertThrown(Order.parse("invalid"));
     assertThrown(Order.parse("18446744073709551616"));
 }
+
+unittest {
+    alias Material = StringId!"Material";
+    alias Record = LongId!"Record";
+    alias Event = UuidId!"Event";
+    int[Material] materials;
+    materials[Material.parse("000123")] = 1;
+    materials[Material.fromValue("000123")] = 2;
+    materials[Material.parse("123")] = 3;
+    assert(materials.length == 2);
+    assert(materials[Material.parse("000123")] == 2);
+    int[Record] records;
+    records[Record.init] = 1;
+    records[Record.fromValue(0)] = 2;
+    records[Record.fromValue(-1)] = 3;
+    assert(records.length == 3 && records[Record.parse("0")] == 2);
+    auto a = Event.parse("12345678-1234-1234-1234-123456789abc");
+    auto b = Event.parse("12345678-1234-1234-1234-123456789ABC");
+    assert(a == b);
+    int[Event] events;
+    events[a] = 1;
+    events[b] = 2;
+    assert(events.length == 1 && events[a] == 2);
+}
