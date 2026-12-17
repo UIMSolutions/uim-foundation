@@ -2,14 +2,29 @@
 module uim.foundation.core.typedidentifier;
 
 import std.uuid : UUID;
-import std.traits : isIntegral;
+import std.traits : isIntegral, Fields;
+import std.meta : allSatisfy;
 import std.exception : enforce;
 import std.conv : to;
+
+// Restrict composite keys to explicitly opted-in, flat value records.
+private enum isKeyField(T) = is(T == string) || isIntegral!T || is(T == UUID);
+
+private template isCompositeKey(T) {
+    static if (is(T == struct) && __traits(hasMember, T, "isIdentifierKey")) {
+        static if (__traits(compiles, { enum bool optedIn = T.isIdentifierKey; }))
+            enum isCompositeKey = T.isIdentifierKey && Fields!T.length > 0
+                && allSatisfy!(isKeyField, Fields!T);
+        else
+            enum isCompositeKey = false;
+    } else
+        enum isCompositeKey = false;
+}
 
 /// Experimental canonical value type. Explicit assignment state allows zero
 /// as an integer key. Text must be nonempty and UUID must be non-nil.
 struct TypedIdentifier(string Tag, T)
-if (Tag.length > 0 && (is(T == UUID) || is(T == string) || isIntegral!T)) {
+if (Tag.length > 0 && (is(T == UUID) || is(T == string) || isIntegral!T || isCompositeKey!T)) {
     private T stored;
     private bool assigned;
     enum tag = Tag;
@@ -35,6 +50,7 @@ if (Tag.length > 0 && (is(T == UUID) || is(T == string) || isIntegral!T)) {
         return stored;
     }
 
+    static if (!isCompositeKey!T) {
     static TypedIdentifier parse(string text) {
         static if (is(T == UUID))
             return fromValue(UUID(text));
@@ -49,6 +65,7 @@ if (Tag.length > 0 && (is(T == UUID) || is(T == string) || isIntegral!T)) {
             return value().toString();
         else
             return to!string(value());
+    }
     }
 }
 
@@ -113,4 +130,35 @@ unittest {
     events[a] = 1;
     events[b] = 2;
     assert(events.length == 1 && events[a] == 2);
+}
+
+unittest {
+    import std.exception : assertThrown;
+    struct MaterialKey {
+        enum isIdentifierKey = true;
+        string client;
+        string materialNumber;
+    }
+    struct UnsupportedKey {
+        enum isIdentifierKey = true;
+        int[] mutableValues;
+    }
+    struct UnmarkedKey { string code; }
+    alias Material = TypedIdentifier!("Material", MaterialKey);
+    alias Other = TypedIdentifier!("Other", MaterialKey);
+    static assert(!is(Material == Other));
+    static assert(!is(TypedIdentifier!("Bad", UnsupportedKey)));
+    static assert(!is(TypedIdentifier!("Bad", UnmarkedKey)));
+    static assert(!__traits(hasMember, Material, "parse"));
+    static assert(!__traits(hasMember, Material, "toString"));
+    auto a = Material.fromValue(MaterialKey("100", "000123"));
+    auto b = Material.fromValue(MaterialKey("200", "000123"));
+    assert(a != b && a.isAssigned);
+    assert(a.value.materialNumber == "000123");
+    assertThrown(Material.init.value());
+    int[Material] index;
+    index[a] = 1;
+    index[b] = 2;
+    index[Material.fromValue(MaterialKey("100", "000123"))] = 3;
+    assert(index.length == 2 && index[a] == 3);
 }
