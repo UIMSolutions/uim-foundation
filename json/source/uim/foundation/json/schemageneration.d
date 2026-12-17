@@ -4,6 +4,8 @@ module uim.foundation.json.schemageneration;
 import std.json : JSONValue, JSONType;
 import std.traits : isIntegral, isFloatingPoint, isDynamicArray, isAssociativeArray, KeyType, ValueType, isInstanceOf, EnumMembers;
 import std.conv : to;
+import std.uuid : UUID;
+import uim.foundation.core.typedidentifier : TypedIdentifier;
 import std.meta;
 import std.exception : enforce;
 import uim.foundation.reflection : fieldNames, hasUDA, attributesOf, getUDAValue, FieldName;
@@ -49,6 +51,23 @@ private void checkConstraints(ref JSONValue schema) {
 JSONValue generateSchema(T)(size_t maxDepth=64) {
     return generate!T(maxDepth);
 }
+private JSONValue generateTypedKey(T)(size_t depth) {
+    static if (is(T == UUID)) return typed("string");
+    else static if (is(T == struct)) {
+        enforce(depth>0,"Schema generation depth exceeded");
+        JSONValue[string] properties;
+        JSONValue[] required;
+        static foreach(name;fieldNames!T) {{
+            static assert(__traits(getProtection, __traits(getMember,T,name)) == "public",
+                "Composite JSON keys require public fields");
+            properties[name]=generateTypedKey!(typeof(__traits(getMember,T.init,name)))(depth-1);
+            required~=JSONValue(name);
+        }}
+        return JSONValue(["type":JSONValue("object"),"properties":JSONValue(properties),
+            "required":JSONValue(required),"additionalProperties":JSONValue(false)]);
+    } else return generate!T(depth);
+}
+
 private JSONValue generate(T)(size_t depth) {
     static if(is(T==string))return typed("string");
     else static if(is(T==bool))return typed("boolean");
@@ -64,6 +83,7 @@ private JSONValue generate(T)(size_t depth) {
         return result;
     } else static if(isFloatingPoint!T)return typed("number");
     else static if(isInstanceOf!(FixedDecimal,T)||isInstanceOf!(Identifier,T))return typed("string");
+    else static if(isInstanceOf!(TypedIdentifier,T)) return generateTypedKey!(T.Representation)(depth);
     else static if(isInstanceOf!(Quantity,T)) {
         enforce(depth>0,"Schema generation depth exceeded");
         return JSONValue(["type":JSONValue("object"),
@@ -156,4 +176,22 @@ unittest {
     assertThrown(generateSchema!Material(0));
     @JsonObject struct Contradiction { @MinLength(3) @MaxLength(1) string name; }
     assertThrown(generateSchema!Contradiction());
+}
+
+unittest {
+    import uim.foundation.core.typedidentifier : StringId, LongId;
+    import uim.foundation.json.mapping : toJSON;
+    import uim.foundation.json.schema : validateSchema;
+    struct Key {
+        enum isIdentifierKey = true;
+        string company;
+        ushort year;
+    }
+    alias Document = TypedIdentifier!("Document", Key);
+    assert(generateSchema!(StringId!"Material")()["type"].str == "string");
+    assert(generateSchema!(LongId!"Record")()["type"].str == "integer");
+    auto doc = Document.fromValue(Key("1000",2026));
+    auto schema = generateSchema!Document();
+    assert(validateSchema(toJSON(doc),schema).isValid);
+    assert(!validateSchema(JSONValue(["company":JSONValue("1000")]),schema).isValid);
 }
