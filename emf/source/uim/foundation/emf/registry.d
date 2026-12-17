@@ -56,7 +56,7 @@ final class ModelRegistry {
                 bool compatible;
                 foreach(id;target.fields)if(id.identity){
                     ++count;
-                    compatible=id.kind==FieldKind.identifier&&id.identifierTag==rel.identifierTag;
+                    compatible=id.kind==FieldKind.identifier&&id.identifierTag==rel.identifierTag&&id.identifierType==rel.identifierType;
                 }
                 if(count!=1||!compatible)
                     problem(path,"emf.relationship.identity","Target requires matching single typed identity");
@@ -110,5 +110,27 @@ unittest{
         @ManyToOne("org.Unit") Identifier!"Wrong" unitId;
     }
     assert(registry.register!Bad());
+    assert(registry.validateRelationships().issues().length==1);
+}
+
+unittest {
+    import uim.foundation.emf.attributes : Entity,Identity;
+    import uim.foundation.emf.relationships : ManyToOne,OneToMany;
+    import uim.foundation.core.typedidentifier : StringId,LongId,TypedIdentifier;
+    @Entity("erp.Material") struct Material { @Identity StringId!"Material" id; }
+    @Entity("erp.Stock") struct Stock {
+        @Identity LongId!"Stock" id;
+        @ManyToOne("erp.Material") StringId!"Material" material;
+        @OneToMany("erp.Material") StringId!"Material"[] alternatives;
+    }
+    @Entity("erp.BadStock") struct BadStock {
+        @Identity LongId!"Stock" id;
+        @ManyToOne("erp.Material") LongId!"Material" material;
+    }
+    auto registry=new ModelRegistry();
+    assert(registry.register!Material());
+    assert(registry.register!Stock());
+    assert(registry.validateRelationships().isValid);
+    assert(registry.register!BadStock());
     assert(registry.validateRelationships().issues().length==1);
 }
