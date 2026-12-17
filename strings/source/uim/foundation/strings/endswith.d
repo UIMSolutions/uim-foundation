@@ -32,8 +32,6 @@ unittest {
 
   assert(allEndsWith(testValues[0 .. 2], ".txt") == true);
   assert(allEndsWith(testValues, ".txt") == false);
-  assert(anyEndsWith(testValues, ".png") == true);
-  assert(anyEndsWith(testValues, ".pdf") == false);
 }
 
 /**
@@ -57,8 +55,6 @@ bool anyEndsWith(string[] values, string text) {
 unittest {
   auto testValues = ["filename.txt", "document.txt", "image.png"];
 
-  assert(allEndsWith(testValues[0 .. 2], ".txt") == true);
-  assert(allEndsWith(testValues, ".txt") == false);
   assert(anyEndsWith(testValues, ".png") == true);
   assert(anyEndsWith(testValues, ".pdf") == false);
 }
