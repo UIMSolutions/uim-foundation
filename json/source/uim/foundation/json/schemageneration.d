@@ -9,7 +9,7 @@ import uim.foundation.core.datatypes.identifiers.typed : TypedIdentifier;
 import std.meta;
 import std.exception : enforce;
 import uim.foundation.reflection : fieldNames, hasUDA, attributesOf, getUDAValue, FieldName;
-import uim.foundation.types.numeric.decimal : FixedDecimal, Identifier, Quantity;
+import uim.foundation.types : FixedDecimal, Identifier, Quantity;
 import uim.foundation.json.mapping : JsonObject, JsonIgnore, JsonRequired;
 
 struct MinLength { size_t value; }
@@ -179,7 +179,7 @@ unittest {
 }
 
 unittest {
-    import uim.foundation.types.identifiers.typed : StringId, LongId;
+    import uim.foundation.core.datatypes.identifiers.typed : StringId, LongId;
     import uim.foundation.json.mapping : toJSON;
     import uim.foundation.json.schema : validateSchema;
     struct Key {

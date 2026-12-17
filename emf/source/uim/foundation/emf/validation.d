@@ -5,7 +5,7 @@ import uim.foundation.emf.metadata : describeEntity;
 import uim.foundation.emf.constraints;
 import uim.foundation.reflection : fieldNames, hasUDA, attributesOf;
 import uim.foundation.types : Identifier, FixedDecimal, Quantity;
-import uim.foundation.types.identifiers.typed : TypedIdentifier;
+import uim.foundation.core.datatypes.identifiers.typed : TypedIdentifier;
 import uim.foundation.errors : ValidationResult, ErrorInfo, ErrorCode, ErrorCategory;
 import std.traits : isIntegral, isDynamicArray, isAssociativeArray, isInstanceOf;
 import std.bigint : BigInt;
@@ -158,7 +158,7 @@ unittest{
 }
 
 unittest {
-    import uim.foundation.types.identifiers.typed : LongId,StringId,TypedIdentifier;
+    import uim.foundation.core.datatypes.identifiers.typed : LongId,StringId,TypedIdentifier;
     struct Key { enum isIdentifierKey=true; string company; ushort year; }
     alias DocumentId=TypedIdentifier!("Document",Key);
     @Entity("erp.Record") struct Record {

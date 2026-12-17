@@ -4,7 +4,7 @@ module uim.foundation;
 public import uim.foundation.core : FoundationVersion, foundationVersion, IClock, SystemClock, FixedClock,
     Id, IIdGenerator, UuidGenerator, tryParseEnumName, parseEnumName,
     Option, Result, ValidationSeverity, ValidationIssue, ValidationResult,
-    Id, IIdGenerator, UuidGenerator, tryParseEnumName, parseEnumName, isUuidText, compactUuid, isNilUuid;
+    isUuidText, compactUuid, isNilUuid;
 
 unittest {
     assert(foundationVersion == FoundationVersion(0, 1, 0));
