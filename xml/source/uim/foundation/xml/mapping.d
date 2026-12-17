@@ -2,6 +2,8 @@
 module uim.foundation.xml.mapping;
 import std.traits : isIntegral, isDynamicArray, isInstanceOf, EnumMembers;
 import std.conv : to;
+import std.uuid : UUID;
+import uim.foundation.core.typedidentifier : TypedIdentifier;
 import std.exception : enforce;
 import std.string : indexOf;
 import uim.foundation.reflection : fieldNames, hasUDA, attributesOf, getUDAValue, FieldName;
@@ -15,8 +17,14 @@ struct XmlAsAttribute {}
 struct XmlIgnore {}
 struct XmlRequired {}
 
+private template scalarIdentifier(T) {
+    static if (isInstanceOf!(TypedIdentifier,T))
+        enum scalarIdentifier = __traits(hasMember,T,"parse");
+    else
+        enum scalarIdentifier = false;
+}
 private enum scalar(T) = is(T == string) || is(T == bool) || is(T == enum) ||
-    isIntegral!T || isInstanceOf!(FixedDecimal,T) || isInstanceOf!(Identifier,T);
+    isIntegral!T || isInstanceOf!(FixedDecimal,T) || isInstanceOf!(Identifier,T) || scalarIdentifier!T || is(T == UUID);
 private enum quantity(T) = isInstanceOf!(Quantity,T);
 private enum sequence(T) = isDynamicArray!T && !is(T == string);
 private string checkedName(string name) {
@@ -37,6 +45,7 @@ private string scalarText(T)(T value) {
         throw new Exception("Invalid enum");
     } else static if(isIntegral!T)return value.to!string;
     else static if(isInstanceOf!(FixedDecimal,T)||isInstanceOf!(Identifier,T))return value.toString();
+    else static if(scalarIdentifier!T || is(T == UUID))return value.toString();
     else static assert(false,"Unsupported XML scalar");
 }
 private T readScalar(T)(string text) {
@@ -68,6 +77,14 @@ private XmlElement encode(T)(T value,string name,size_t depth){
     auto node=new XmlElement(checkedName(name));
     static if(scalar!T){
         auto text=scalarText(value);checkCharacters(text);node.addText(text);
+    } else static if(isInstanceOf!(TypedIdentifier,T)){
+        auto key=value.value();
+        alias R=T.Representation;
+        static foreach(field;fieldNames!R) {{
+            static assert(__traits(getProtection,__traits(getMember,R,field))=="public",
+                "Composite XML keys require public fields");
+            node.addChild(encode(__traits(getMember,key,field),field,depth-1));
+        }}
     } else static if(quantity!T){
         node.attributes~=XmlAttribute("unit",T.UnitType.symbol);
         node.addText(value.value.toString());
@@ -97,6 +114,26 @@ private T decode(T)(XmlElement node,size_t depth){
     static if(scalar!T){
         enforce(node.attributes.length==0,"Unexpected scalar attribute");
         return readScalar!T(leafText(node));
+    } else static if(isInstanceOf!(TypedIdentifier,T)){
+        enforce(node.attributes.length==0,"Unexpected composite key attribute");
+        checkContainer(node);
+        XmlElement[string] children;
+        foreach(c;node.content)if(c.element !is null){
+            enforce((c.element.name in children)is null,"Duplicate composite key field");
+            children[c.element.name]=c.element;
+        }
+        alias R=T.Representation;
+        R key;
+        static foreach(field;fieldNames!R) {{
+            static assert(__traits(getProtection,__traits(getMember,R,field))=="public",
+                "Composite XML keys require public fields");
+            auto found=field in children;
+            enforce(found !is null,"Missing composite key field");
+            __traits(getMember,key,field)=decode!(typeof(__traits(getMember,key,field)))(*found,depth-1);
+            children.remove(field);
+        }}
+        enforce(children.length==0,"Unknown composite key field");
+        return T.fromValue(key);
     } else static if(quantity!T){
         string unit;
         enforce(node.attributes.length==1&&node.tryAttribute("unit",unit)&&unit==T.UnitType.symbol,"Quantity unit mismatch");
@@ -188,4 +225,40 @@ unittest {
     assertThrown(fromXML!Small(parseXml("<Small><n>1</n><unknown/></Small>")));
     assertThrown(fromXML!Small(parseXml("<Small xmlns='urn:x'><n>1</n></Small>")));
     assertThrown(fromXML!Small(parseXml("<Small><n><x/></n></Small>")));
+}
+
+unittest {
+    import std.exception : assertThrown;
+    import uim.foundation.core.typedidentifier : StringId, LongId, UuidId, ULongId;
+    import uim.foundation.xml.parser : parseXml;
+    import uim.foundation.xml.serializer : serializeXml;
+    struct Key {
+        enum isIdentifierKey = true;
+        string company;
+        ushort year;
+        string document;
+    }
+    alias DocumentId = TypedIdentifier!("Document",Key);
+    @XmlObject("Record") struct Record {
+        @XmlAsAttribute @XmlRequired StringId!"Material" material;
+        @XmlRequired LongId!"Record" number;
+        @XmlRequired ULongId!"Counter" counter;
+        @XmlRequired UuidId!"Event" event;
+        @XmlRequired DocumentId document;
+    }
+    auto r=Record(StringId!"Material".parse("000123"),LongId!"Record".fromValue(0),
+        ULongId!"Counter".fromValue(ulong.max),
+        UuidId!"Event".parse("12345678-1234-1234-1234-123456789abc"),
+        DocumentId.fromValue(Key("1000",2026,"0004711")));
+    auto wire=serializeXml(toXML(r));
+    auto restored=fromXML!Record(parseXml(wire));
+    assert(restored==r);
+    auto invalid=r;
+    invalid.material=StringId!"Material".init;
+    assertThrown(toXML(invalid));
+    assertThrown(toXML(r,2));
+    @XmlObject("Doc") struct Doc { @XmlRequired DocumentId id; }
+    assertThrown(fromXML!Doc(parseXml("<Doc><id><company>1000</company><year>2026</year></id></Doc>")));
+    assertThrown(fromXML!Doc(parseXml("<Doc><id><company>1000</company><year>2026</year><document>1</document><extra/></id></Doc>")));
+    assertThrown(fromXML!Doc(parseXml("<Doc><id><company>1000</company><company>2000</company><year>2026</year><document>1</document></id></Doc>")));
 }
