@@ -2,6 +2,7 @@
 module uim.foundation.core.typedidentifier;
 
 import std.uuid : UUID;
+import uim.foundation.core.uuid : isNilUuid;
 import std.traits : isIntegral, Fields;
 import std.meta : allSatisfy;
 import std.exception : enforce;
@@ -32,7 +33,7 @@ if (Tag.length > 0 && (is(T == UUID) || is(T == string) || isIntegral!T || isCom
 
     static TypedIdentifier fromValue(T value) {
         static if (is(T == UUID))
-            enforce(value != UUID.init, "Identifier cannot be nil");
+            enforce(!isNilUuid(value), "Identifier cannot be nil");
         else static if (is(T == string))
             enforce(value.length != 0, "Identifier cannot be empty");
         TypedIdentifier result;
