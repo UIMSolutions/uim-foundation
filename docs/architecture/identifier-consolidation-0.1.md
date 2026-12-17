@@ -32,3 +32,12 @@ No new UUID implementation, no automatic conversion between tags, no implicit co
 ## Acceptance
 
 One canonical implementation after migration, explicit representation policy, unchanged existing UUID serialization, deterministic injectable generators, no dependency cycles, passing regression and ecosystem tests. This proposal does not claim that downstream compatibility has already been verified.
+
+## Downstream inventory (initial)
+
+- Neko Platform backend/source/neko/platform/domain/types/id.d duplicates the textual Id template (public string value, empty check and formatting). Preserve ServiceId, TransferId, AccountId and FileId aliases in the domain; verify nominal type identity and dependency pins before replacing implementation.
+- Neko Platform backend/source/neko/platform/ports/services/idgenerator.d duplicates the textual IIdGenerator contract. Check implementations and mocks before aliasing the interface.
+- UIM Domains domain/source/uim/domain/types/ids/user.d and common/source/uim/domains/common/globalaccounts/id.d use IdMixin and nominal structs. domain/source/uim/domain/types/ids/helper.d already provides toFoundationId/fromFoundationId with fullyQualifiedName tags and tests for type isolation and empty values. Preserve this bridge until mixin behavior and all consumers are inventoried. Files inspected at the indexed default-branch commit because main is not available in that repository.
+- Framework search found legacy identifier-related interfaces; exact contracts remain to be inspected. Developer, ERP and Cloud PfM returned no direct Identifier search hits; this is not evidence of absence. Search for alternate ID names and validate builds, including private ERP.
+
+No downstream code was changed. Do not replace domain-specific identity semantics with UUID-only policies.
