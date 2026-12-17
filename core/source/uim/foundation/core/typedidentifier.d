@@ -8,7 +8,7 @@ import std.conv : to;
 
 /// Experimental canonical value type. Explicit assignment state allows zero
 /// as an integer key. Text must be nonempty and UUID must be non-nil.
-struct TypedIdentifier(string Tag, T = UUID)
+struct TypedIdentifier(string Tag, T)
 if (Tag.length > 0 && (is(T == UUID) || is(T == string) || isIntegral!T)) {
     private T stored;
     private bool assigned;
@@ -52,10 +52,17 @@ if (Tag.length > 0 && (is(T == UUID) || is(T == string) || isIntegral!T)) {
     }
 }
 
+/// Convenience aliases; all share the same implementation.
+alias StringId(string Tag) = TypedIdentifier!(Tag, string);
+alias IntId(string Tag) = TypedIdentifier!(Tag, int);
+alias LongId(string Tag) = TypedIdentifier!(Tag, long);
+alias ULongId(string Tag) = TypedIdentifier!(Tag, ulong);
+alias UuidId(string Tag) = TypedIdentifier!(Tag, UUID);
+
 unittest {
     import std.exception : assertThrown;
-    alias Product = TypedIdentifier!"Product";
-    alias Customer = TypedIdentifier!"Customer";
+    alias Product = UuidId!"Product";
+    alias Customer = UuidId!"Customer";
     alias Material = TypedIdentifier!("Material", string);
     alias Order = TypedIdentifier!("Order", ulong);
     static assert(!is(Product == Customer));
@@ -73,6 +80,13 @@ unittest {
     assert(Order.fromValue(0).isAssigned);
     assert(Order.fromValue(0) != Order.init);
     assert(Order.parse("42").value == 42);
+    static assert(is(StringId!"Material" == Material));
+    static assert(is(ULongId!"Order" == Order));
+    static assert(!is(StringId!"Order" == Order));
+    static assert(!is(IntId!"Order" == LongId!"Order"));
+    assert(LongId!"Record".parse("-42").value == -42);
+    assert(IntId!"Record".fromValue(0).isAssigned);
+    assert(StringId!"Personnel".parse("00000000").value == "00000000");
     assertThrown(Order.parse("invalid"));
     assertThrown(Order.parse("18446744073709551616"));
 }

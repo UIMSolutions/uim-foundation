@@ -13,7 +13,7 @@ These are overlapping abstractions, not interchangeable implementations.
 
 ## Target
 
-One canonical typed identifier abstraction in core, parameterized by tag and representation, with explicit validation and assignment policy. UUID remains the default candidate. Text and integer representations require explicit semantics; zero must not silently become an invalid business key. Keep domain-specific validation outside core. Prefer std.uuid for UUID operations. Generation is separate from value semantics; support injectable typed generation without breaking the existing textual generator.
+One canonical typed identifier abstraction in core, parameterized by tag and representation, with explicit validation and assignment policy. The experimental TypedIdentifier requires an explicit representation; no UUID default. StringId, IntId, LongId, ULongId and UuidId are convenience aliases, not separate implementations. Text preserves leading zeros; signed and unsigned integers retain their own ranges. Composite keys are a future extension requiring explicit equality, hashing and serialization contracts. Text and integer representations require explicit semantics; zero must not silently become an invalid business key. Keep domain-specific validation outside core. Prefer std.uuid for UUID operations. Generation is separate from value semantics; support injectable typed generation without breaking the existing textual generator.
 
 ## Migration gates
 
