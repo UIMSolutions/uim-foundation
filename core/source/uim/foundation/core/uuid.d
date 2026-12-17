@@ -13,10 +13,13 @@ interface IIdGenerator {
     string newId() @safe;
 }
 
+/// Central random UUID source backed by Phobos.
+UUID generateUuid() @safe { return randomUUID(); }
+
 /// Generate a textual random UUID using Phobos.
 class UuidGenerator : IIdGenerator {
     string newId() @safe {
-        return randomUUID().toString();
+        return generateUuid().toString();
     }
 }
 
