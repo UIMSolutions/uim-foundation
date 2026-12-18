@@ -32,13 +32,8 @@ private template isCompositeKey(T) {
                 alias Representation = T;
 
                 static TypedIdentifier fromValue(T value) {
-                    static if (is(T == UUID))
-                        enforce(!isNilUuid(value), "Identifier cannot be nil");
-                    else static if (is(T == string))
-                        enforce(value.length != 0, "Identifier cannot be empty");
                     TypedIdentifier result;
-                    result.stored = value;
-                    result.assigned = true;
+                    result.value(value);
                     return result;
                 }
 
@@ -54,7 +49,13 @@ private template isCompositeKey(T) {
                     return assigned;
                 }
 
+                /// Apply the same invariant as fromValue before changing state.
+                /// Use the default-initialized type for an unassigned identifier.
                 void value(T newValue) {
+                    static if (is(T == UUID))
+                        enforce(!isNilUuid(newValue), "Identifier cannot be nil");
+                    else static if (is(T == string))
+                        enforce(newValue.length != 0, "Identifier cannot be empty");
                     stored = newValue;
                     assigned = true;
                 }
@@ -211,4 +212,47 @@ auto toStringId(string Tag)(string[] values) {
 unittest {
     auto ids = toStringId!"Material"(["000123", "000456"]);
     assert(ids.length == 2 && ids[0].value == "000123" && ids[1].value == "000456");
+}
+
+unittest {
+    import std.exception : assertThrown;
+    alias Material = StringId!"Material";
+    alias Event = UuidId!"Event";
+
+    Material material;
+    assertThrown(material.value(""));
+    assert(!material.isAssigned);
+    assertThrown(material = "");
+    assert(!material.isAssigned);
+    material = "000123";
+    assert(material.isAssigned && material.value() == "000123");
+    assertThrown(material.value(""));
+    assertThrown(material = "");
+    assert(material.value() == "000123");
+    material.value("000456");
+    assert(material.value() == "000456");
+
+    Event event;
+    assertThrown(event.value(UUID.init));
+    assertThrown(event = UUID.init);
+    assert(!event.isAssigned);
+    auto uuid = UUID("12345678-1234-1234-1234-123456789abc");
+    event = uuid;
+    assertThrown(event.value(UUID.init));
+    assertThrown(event = UUID.init);
+    assert(event.isAssigned && event.value() == uuid);
+
+    LongId!"Record" numeric;
+    numeric = 0L;
+    assert(numeric.isAssigned && numeric.value() == 0);
+    numeric.value(-1);
+    assert(numeric.value() == -1);
+    ULongId!"Record" large;
+    large.value(ulong.max);
+    assert(large.isAssigned && large.value() == ulong.max);
+
+    // Explicit reset by assigning the default identifier still works.
+    material = Material.init;
+    event = Event.init;
+    assert(!material.isAssigned && !event.isAssigned);
 }
