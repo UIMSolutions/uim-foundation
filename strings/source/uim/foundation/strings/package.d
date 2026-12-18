@@ -14,3 +14,5 @@ public import uim.foundation.strings.pluralize : pluralize, pluralizeCount;
 public import uim.foundation.strings.singularize : singularize;
 public import uim.foundation.strings.startswith : allStartsWith, anyStartsWith;
 public import uim.foundation.strings.underscore : underscore;
+public import uim.foundation.strings.upper : upper;
+public import uim.foundation.strings.striptext : stripText, stripTextLeft, stripTextRight;

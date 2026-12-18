@@ -24,12 +24,15 @@ struct Identifier(string Tag) if (Tag.length > 0) {
     UuidId!Tag toTyped() const {
         return isAssigned() ? UuidId!Tag.fromValue(id.value()) : UuidId!Tag.init;
     }
+
     static Identifier fromTyped(UuidId!Tag source) {
         return source.isAssigned ? fromUUID(source.value()) : Identifier.init;
     }
 }
+
 unittest {
     import std.exception : assertThrown;
+
     alias ProductId = Identifier!"Product";
     alias MaterialId = Identifier!"Material";
     static assert(!is(ProductId == MaterialId));

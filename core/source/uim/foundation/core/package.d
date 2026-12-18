@@ -40,6 +40,8 @@ public:
     import uim.foundation.core.datatypes.strings.lower : lower;
     import uim.foundation.core.datatypes.strings.delimit : delimit;
     import uim.foundation.core.datatypes.nulls : Null;
+    import uim.foundation.core.datatypes.identifiers.identifier : Identifier;
+
     import uim.foundation.core.datatypes.uuids.nulls : NULLID, NULLUUID, isNull, isNullUUID, isUUID;
     import uim.foundation.core.datatypes.uuids.convert : toUUID, toStringCompact, tryParseUUID;
     import uim.foundation.core.enumerations.conversion : enumText, parseEnum, tryParseEnum;
