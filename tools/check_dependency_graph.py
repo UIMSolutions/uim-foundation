@@ -27,6 +27,16 @@ for name in packages:
             sys.exit(f"Unreviewed dependency: {name}: {line}")
         deps.append(match[1])
     graph[name] = deps
+# Include imports in unit tests: standalone package tests must not rely on
+# undeclared transitive dependencies. This is a conservative static scan;
+# DUB/compiler builds remain the definitive check.
+for name in packages:
+    for source in (root / name / "source").rglob("*.d"):
+        content = source.read_text(encoding="utf-8")
+        for statement in re.findall(r"\bimport\s+([^;]+);", content):
+            for dependency in re.findall(r"\buim\.foundation\.([a-z][a-z0-9_]*)\b", statement):
+                if dependency != name and dependency not in graph[name]:
+                    sys.exit(f"Undeclared direct dependency: {source.relative_to(root)}: {dependency}")
 visited, active = set(), set()
 def visit(name):
     if name in active:
