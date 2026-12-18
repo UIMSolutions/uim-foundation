@@ -62,17 +62,21 @@ if (isIntegral!T) {
 unittest {
     import std.exception : assertThrown;
     import uim.foundation.core.datatypes.identifiers.typed : StringId, LongId;
+    
     IIdentifierGenerator!("Record", long) seq = new SequenceGenerator!("Record", long)(0);
     assert(seq.newId().value == 0);
     assert(seq.newId().value == 1);
     auto edge = new SequenceGenerator!("Record", long)(long.max);
     assert(edge.newId().value == long.max);
     assertThrown(edge.newId());
+
     auto fixed = new FixedIdGenerator!("Material", string)(StringId!"Material".parse("000123"));
     assert(fixed.newId() == fixed.newId());
     assertThrown(new FixedIdGenerator!("Material", string)(StringId!"Material".init));
+
     auto prefixed = new PrefixedIdGenerator!("Order", long)("ORD-", new SequenceGenerator!("Order", long)(42));
     assert(prefixed.newId().value == "ORD-42");
+
     auto uuid = new TypedUuidGenerator!"Event";
     assert(uuid.newId().isAssigned);
 }

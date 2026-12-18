@@ -102,6 +102,7 @@ private template isCompositeKey(T) {
             assert(!Product.init.isAssigned);
             assertThrown(Product.init.value());
             assertThrown(Product.fromValue(UUID.init));
+            
             auto p = Product.parse("12345678-1234-1234-1234-123456789abc");
             assert(p.isAssigned);
             assert(p.toString() == "12345678-1234-1234-1234-123456789abc");
