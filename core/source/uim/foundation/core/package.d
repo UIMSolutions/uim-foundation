@@ -40,9 +40,7 @@ public:
     import uim.foundation.core.datatypes.strings.lower : lower;
     import uim.foundation.core.datatypes.strings.delimit : delimit;
     import uim.foundation.core.datatypes.nulls : Null;
-    import uim.foundation.core.datatypes.identifiers.generators : IIdentifierGenerator, TypedUuidGenerator, FixedIdGenerator, SequenceGenerator, PrefixedIdGenerator;
     import uim.foundation.core.datatypes.identifiers.identifier : Identifier;
-    import uim.foundation.core.datatypes.identifiers.typed : TypedIdentifier, StringId, IntId, LongId, ULongId, UuidId;
 
     import uim.foundation.core.datatypes.uuids.nulls : NULLID, NULLUUID, isNull, isNullUUID, isUUID;
     import uim.foundation.core.datatypes.uuids.convert : toUUID, toStringCompact, tryParseUUID;
