@@ -14,31 +14,13 @@ struct Identifier(string Tag) if (Tag.length > 0) {
         result.id = UuidId!Tag.fromValue(value);
         return result;
     }
-
-    static Identifier parse(string text) {
-        return fromUUID(UUID(text));
-    }
-
-    static Identifier generate() {
-        return fromUUID(generateUuid());
-    }
-
-    bool isAssigned() const {
-        return id.isAssigned;
-    }
-
-    UUID value() const {
-        return id.value;
-    }
-
-    string toString() const {
-        return id.toString();
-    }
-
-    bool opEquals(ref const Identifier other) const {
-        return id == other.id;
-    }
-    /// Explicit migration without changing nominal type or legacy layout.
+    static Identifier parse(string text) { return fromUUID(UUID(text)); }
+    static Identifier generate() { return fromUUID(generateUuid()); }
+    bool isAssigned() const { return id.isAssigned; }
+    UUID value() const { return id.value; }
+    string toString() const { return id.toString(); }
+    bool opEquals(ref const Identifier other) const { return id == other.id; }
+    /// Explicit value migration; no ABI or historical layout guarantee.
     UuidId!Tag toTyped() const {
         return isAssigned() ? UuidId!Tag.fromValue(id.value()) : UuidId!Tag.init;
     }

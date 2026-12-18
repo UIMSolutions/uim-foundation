@@ -44,7 +44,7 @@ No downstream code was changed. Do not replace domain-specific identity semantic
 
 ## Explicit migration bridges
 
-Legacy Id and Identifier retain their nominal types, storage and existing APIs.
+Legacy Id and Identifier retain distinct public source-level APIs. The textual Id retains its public string field. Identifier now delegates to UuidId internally; its private layout must not be assumed identical to the former UUID-backed struct.
 For nonempty tags, Id.toTyped()/Id.fromTyped() bridge to StringId; an empty
 legacy string maps to an unassigned typed value, and the reverse maps to the
 legacy empty sentinel. Empty legacy tags have no bridge. Identifier.toTyped()
@@ -53,3 +53,20 @@ the nil/unassigned state. No implicit conversions between tags or representation
 are introduced. Use explicit conversions at boundaries while migrating consumers.
 These bridges do not establish ABI or downstream compatibility for replacing
 the legacy types; that requires separate validation.
+
+## Module relocation and compatibility evidence
+
+PR #67 restores source-level forwarding modules after the relocation into core:
+
+| Existing import | Implementation / forwarding destination |
+| --- | --- |
+| core.identifiers | core.identifiers (legacy text Id) |
+| core.datatypes.identifiers.identifiers | core.identifiers |
+| core.typedidentifier | core.datatypes.identifiers.typed |
+| core.identifiergenerators | core.datatypes.identifiers.generators |
+| core.uuid | core.datatypes.uuids.uuid |
+| types.identifiers.identifier | core.datatypes.identifiers.identifier |
+
+The core public package exports the typed identifier aliases and typed generators. The root convenience package retains the legacy textual Id and UUID generator exports; the types package retains Identifier.
+
+Foundation CI (DMD, LDC and architecture) and documentation succeeded for merge commit 18c416ec05e2a773bf5af3b1cc98e59dd1e175f2. Consumer-side tests verify that forwarding and canonical imports resolve to the same current types and that the legacy migration bridges preserve values. These tests do not establish ABI compatibility across releases. Fully qualified template names can change when declarations move, so persisted EMF metadata, reflection identifiers and binaries need separate migration validation. Private ERP and other downstream builds remain separate gates. No legacy API removal is authorized by the Foundation CI result alone.
