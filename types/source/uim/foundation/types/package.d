@@ -24,3 +24,4 @@ public:
     import uim.foundation.types.numeric.ratio : Ratio;
     import uim.foundation.types.numeric.tolerance : Tolerance;
     import uim.foundation.types.validation.values : NonEmptyString, Positive, NonNegative;
+    import uim.foundation.types.images.raster : Raster;
