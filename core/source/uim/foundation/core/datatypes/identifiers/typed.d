@@ -31,7 +31,6 @@ private template isCompositeKey(T) {
                 enum tag = Tag;
                 alias Representation = T;
 
-
                 static TypedIdentifier fromValue(T value) {
                     static if (is(T == UUID))
                         enforce(!isNilUuid(value), "Identifier cannot be nil");
@@ -44,7 +43,7 @@ private template isCompositeKey(T) {
                 }
 
                 void opAssign(T newValue) {
-                    stored = newValue;
+                    value(newValue);
                 }
 
                 bool isNull() const {
@@ -53,6 +52,11 @@ private template isCompositeKey(T) {
 
                 bool isAssigned() const @safe pure nothrow @nogc {
                     return assigned;
+                }
+
+                void value(T newValue) const {
+                    stored = newValue;
+                    assigned = true;
                 }
 
                 T value() const {
