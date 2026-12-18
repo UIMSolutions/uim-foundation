@@ -54,7 +54,7 @@ private template isCompositeKey(T) {
                     return assigned;
                 }
 
-                void value(T newValue) const {
+                void value(T newValue) {
                     stored = newValue;
                     assigned = true;
                 }
