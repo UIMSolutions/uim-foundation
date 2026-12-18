@@ -14,22 +14,43 @@ struct Identifier(string Tag) if (Tag.length > 0) {
         result.id = UuidId!Tag.fromValue(value);
         return result;
     }
-    static Identifier parse(string text) { return fromUUID(UUID(text)); }
-    static Identifier generate() { return fromUUID(generateUuid()); }
-    bool isAssigned() const { return id.isAssigned; }
-    UUID value() const { return id.value; }
-    string toString() const { return id.toString(); }
-    bool opEquals(ref const Identifier other) const { return id == other.id; }
+
+    static Identifier parse(string text) {
+        return fromUUID(UUID(text));
+    }
+
+    static Identifier generate() {
+        return fromUUID(generateUuid());
+    }
+
+    bool isAssigned() const {
+        return id.isAssigned;
+    }
+
+    UUID value() const {
+        return id.value;
+    }
+
+    string toString() const {
+        return id.toString();
+    }
+
+    bool opEquals(ref const Identifier other) const {
+        return id == other.id;
+    }
     /// Explicit migration without changing nominal type or legacy layout.
     UuidId!Tag toTyped() const {
         return isAssigned() ? UuidId!Tag.fromValue(id.value()) : UuidId!Tag.init;
     }
+
     static Identifier fromTyped(UuidId!Tag source) {
         return source.isAssigned ? fromUUID(source.value()) : Identifier.init;
     }
 }
+
 unittest {
     import std.exception : assertThrown;
+
     alias ProductId = Identifier!"Product";
     alias MaterialId = Identifier!"Material";
     static assert(!is(ProductId == MaterialId));
