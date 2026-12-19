@@ -12,3 +12,7 @@ Checked linear algebra: vector dot/norm/normalization/cross product, rectangular
 Checked descriptive statistics, paired covariance/correlation, simple OLS,
 percentiles and bounded golden-section minimization use portable native arrays
 and scalar delegates. See [migration and numerical contracts](../docs/architecture/uim-base-statistics-optimization-migration.md).
+
+Open scalar root finders Newton and secant also live in numerics.roots and
+require an explicit residual tolerance, step tolerance and bounded iteration
+budget. See [migration and contracts](../docs/architecture/uim-base-open-root-solvers-migration.md).
