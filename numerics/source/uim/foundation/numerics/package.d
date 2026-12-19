@@ -17,3 +17,13 @@ public import uim.foundation.numerics.roots : tryBisection;
     assert(approximatelyEqual(result, 2, 1e-12));
     assert(tryBisection(f, -1, 1, 1e-6, 32, result) && result == 0);
 }
+
+public import uim.foundation.numerics.vectors : tryVectorDot, tryVectorNorm,
+    tryNormalizeVector, tryCrossProduct;
+public import uim.foundation.numerics.matrices : tryMatrixMultiply,
+    tryMatrixVectorMultiply, tryTranspose, trySolveLinearSystem;
+
+@safe unittest {
+    double[] result;
+    assert(trySolveLinearSystem([[2.0]], [4.0], 1e-12, result) && result == [2.0]);
+}
