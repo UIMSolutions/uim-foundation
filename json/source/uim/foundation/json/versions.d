@@ -58,13 +58,13 @@ bool tryLatestDocumentVersion(JSONValue[] documents, JSONValue id, ref JSONValue
     ulong highest;
     JSONValue latest;
     foreach (document; documents) {
-        JSONValue candidateId, version;
+        JSONValue candidateId, version_;
         if (!tryMember(document, "id", candidateId) ||
             !isWireId(candidateId) || !jsonEqual(candidateId, id))
             continue;
         ulong revision;
-        if (!tryMember(document, "versionNumber", version) ||
-            !tryRevision(version, revision))
+        if (!tryMember(document, "versionNumber", version_) ||
+            !tryRevision(version_, revision))
             return false;
         if (!found || revision > highest) {
             found = true;
