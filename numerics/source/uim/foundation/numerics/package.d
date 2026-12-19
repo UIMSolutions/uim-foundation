@@ -5,3 +5,15 @@ public import uim.foundation.numerics.fuzzy : isMembership, tryComplement,
     tryTriangularMembership, tryTrapezoidalMembership;
 
 public import uim.foundation.numerics.tolerance : validTolerance, approximatelyEqual;
+
+public import uim.foundation.numerics.integration : tryTrapezoid, trySimpson,
+    tryCentralDerivative;
+public import uim.foundation.numerics.roots : tryBisection;
+
+@safe unittest {
+    double result;
+    double delegate(double) @safe pure f = (double x) => x;
+    assert(trySimpson(f, 0, 2, 2, result));
+    assert(approximatelyEqual(result, 2, 1e-12));
+    assert(tryBisection(f, -1, 1, 1e-6, 32, result) && result == 0);
+}
