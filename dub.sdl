@@ -34,6 +34,9 @@ subPackage "xml"
 dependency ":yaml" version="*"
 subPackage "yaml"
 
+dependency ":ini" version="*"
+subPackage "ini"
+
 dependency ":i18n" version="*"
 subPackage "i18n"
 

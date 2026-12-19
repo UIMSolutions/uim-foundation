@@ -1,0 +1,8 @@
+name "ini"
+description "Portable strict INI configuration profile"
+authors "Ozan Nurettin Süel"
+license "Apache-2.0"
+targetName "uim-foundation-ini"
+targetPath "build"
+sourcePaths "source"
+importPaths "source"
