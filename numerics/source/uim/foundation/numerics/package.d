@@ -27,3 +27,13 @@ public import uim.foundation.numerics.matrices : tryMatrixMultiply,
     double[] result;
     assert(trySolveLinearSystem([[2.0]], [4.0], 1e-12, result) && result == [2.0]);
 }
+
+public import uim.foundation.numerics.statistics : tryMean, tryVariance,
+    tryStandardDeviation, tryMedian, tryCovariance, tryCorrelation,
+    tryLinearRegression, tryRSquared, tryPercentile, tryQuartiles;
+public import uim.foundation.numerics.optimization : tryGoldenSectionMinimum;
+
+@safe unittest {
+    double result;
+    assert(tryMean([1.0, 3.0], result) && result == 2);
+}
