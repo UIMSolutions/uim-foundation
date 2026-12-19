@@ -40,6 +40,8 @@ jobs:
           dub test :xml --compiler="$DC"
           dub build :yaml --compiler="$DC"
           dub test :yaml --compiler="$DC"
+          dub build :ini --compiler="$DC"
+          dub test :ini --compiler="$DC"
           dub build :i18n --compiler="$DC"
           dub test :i18n --compiler="$DC"
           dub build :emf --compiler="$DC"
