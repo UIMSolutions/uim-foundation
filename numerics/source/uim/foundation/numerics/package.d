@@ -8,7 +8,7 @@ public import uim.foundation.numerics.tolerance : validTolerance, approximatelyE
 
 public import uim.foundation.numerics.integration : tryTrapezoid, trySimpson,
     tryCentralDerivative;
-public import uim.foundation.numerics.roots : tryBisection;
+public import uim.foundation.numerics.roots : tryBisection, tryNewton, trySecant;
 
 @safe unittest {
     double result;
@@ -36,4 +36,12 @@ public import uim.foundation.numerics.optimization : tryGoldenSectionMinimum;
 @safe unittest {
     double result;
     assert(tryMean([1.0, 3.0], result) && result == 2);
+}
+
+@safe unittest {
+    double result;
+    double delegate(double) @safe pure f = (double x) => x - 1;
+    double delegate(double) @safe pure df = (double x) => 1;
+    assert(tryNewton(f, df, 0, 0, 1e-12, 1, result) && result == 1);
+    assert(trySecant(f, 0, 2, 0, 1e-12, 1, result) && result == 1);
 }
