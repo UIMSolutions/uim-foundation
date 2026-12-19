@@ -9,7 +9,7 @@ import uim.foundation.core.datatypes.identifiers.typed : TypedIdentifier;
 import uim.foundation.errors : ValidationResult, ErrorInfo, ErrorCode, ErrorCategory;
 import std.traits : isIntegral, isDynamicArray, isAssociativeArray, isInstanceOf;
 import std.bigint : BigInt;
-import std.utf : validate;
+import uim.foundation.core.validation : unicodeScalarLength;
 import std.exception : enforce;
 
 private void issue(ref ValidationResult report,string path,string code,string message){
@@ -33,12 +33,6 @@ private int compareBound(T)(T value,long bound){
         return lhs<rhs?-1:lhs>rhs?1:0;
     }else static assert(false,"Unsupported EMF numeric constraint type");
 }
-private size_t textLength(string value){
-    validate(value);
-    size_t result;
-    foreach(dchar cp;value)++result;
-    return result;
-}
 /// Validate declared public model fields. No implicit recursive traversal.
 ValidationResult validateEntity(T)(T value) if(is(T==struct)){
     describeEntity!T();
@@ -55,19 +49,21 @@ ValidationResult validateEntity(T)(T value) if(is(T==struct)){
             }else static if(hasUDA!(member,Required)){
                 if(!assigned(field))issue(report,name,"required","Required value missing");
             }
-            static foreach(A; AliasSeq!(EntityMinLength,EntityMaxLength)) {{
-                static if(hasUDA!(member,A)){
-                    static assert(is(F==string),"Length constraint requires string");
-                    static assert(attributesOf!(member,A).length==1,"Duplicate length constraint");
-                    enum limit=attributesOf!(member,A)[0].value;
-                    auto length=textLength(field);
-                    static if(is(A==EntityMinLength)){
-                        if(length<limit)issue(report,name,"minLength","Text too short");
-                    }else if(length>limit)issue(report,name,"maxLength","Text too long");
-                }
-            }}
-            static if(hasUDA!(member,EntityMinLength)&&hasUDA!(member,EntityMaxLength))
-                static assert(attributesOf!(member,EntityMinLength)[0].value<=attributesOf!(member,EntityMaxLength)[0].value,"Contradictory length constraints");
+            static if(hasUDA!(member,EntityMinLength)||hasUDA!(member,EntityMaxLength)){
+                static assert(is(F==string),"Length constraint requires string");
+                auto length=unicodeScalarLength(field);
+                static foreach(A; AliasSeq!(EntityMinLength,EntityMaxLength)) {{
+                    static if(hasUDA!(member,A)){
+                        static assert(attributesOf!(member,A).length==1,"Duplicate length constraint");
+                        enum limit=attributesOf!(member,A)[0].value;
+                        static if(is(A==EntityMinLength)){
+                            if(length<limit)issue(report,name,"minLength","Text too short");
+                        }else if(length>limit)issue(report,name,"maxLength","Text too long");
+                    }
+                }}
+                static if(hasUDA!(member,EntityMinLength)&&hasUDA!(member,EntityMaxLength))
+                    static assert(attributesOf!(member,EntityMinLength)[0].value<=attributesOf!(member,EntityMaxLength)[0].value,"Contradictory length constraints");
+            }
             static foreach(A; AliasSeq!(EntityMinimum,EntityMaximum)) {{
                 static if(hasUDA!(member,A)){
                     static assert(attributesOf!(member,A).length==1,"Duplicate numeric constraint");
@@ -176,4 +172,18 @@ unittest {
     changed.id=LongId!"Record".fromValue(1);
     assert(!validateUpdate(r,changed).isValid);
     assert(validateUpdate(r,r).isValid);
+}
+
+unittest {
+    import std.exception : assertThrown;
+    import std.utf : UTFException;
+    @Entity("TextModel") struct TextModel {
+        @Identity int id;
+        @EntityMinLength(2) @EntityMaxLength(3) string text;
+    }
+    assert(validateEntity(TextModel(1, "e\u0301")).isValid);
+    assert(validateEntity(TextModel(1, "\U0001F600 x")).isValid);
+    assert(!validateEntity(TextModel(1, "\U0001F600")).isValid);
+    assert(!validateEntity(TextModel(1, "abcd")).isValid);
+    assertThrown!UTFException(validateEntity(TextModel(1, "\xFF")));
 }

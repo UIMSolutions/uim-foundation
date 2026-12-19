@@ -4,6 +4,7 @@ module uim.foundation;
 public import uim.foundation.core : FoundationVersion, foundationVersion, IClock, SystemClock, FixedClock,
     Id, IIdGenerator, UuidGenerator, tryParseEnumName, parseEnumName,
     Option, Result, ValidationSeverity, ValidationIssue, ValidationResult,
+    unicodeScalarLength, textLengthBetween,
     isUuidText, compactUuid, isNilUuid;
 
 unittest {
@@ -62,4 +63,9 @@ public import uim.foundation.core : ErrorCode, ErrorCategory, ErrorContext, Erro
     ErrorInfo info;
     assert(ErrorInfo.tryCreate(code, ErrorCategory.internal, "Test", info));
     assert(Outcome!int.err(info).isErr);
+}
+
+@safe unittest {
+    assert(textLengthBetween("\u00E4", 1, 1));
+    assert(unicodeScalarLength("e\u0301") == 2);
 }
