@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Priority ordering adapted from legacy uim.events.classes.events.manager.
+// Priority and propagation semantics adapted from legacy uim.events.classes.events.manager and event.
 // Copyright © 2017-2024 Ozan Nurettin Süel (aka UIManufaktur).
 module uim.foundation.oop.observer;
 import std.exception : enforce;
@@ -43,8 +43,28 @@ final class Observer(T) {
         return false;
     }
     void publish(T event) {
+        deliver(event, null);
+    }
+
+    /// Synchronously notify observers until stopRequested returns true.
+    /// The caller owns the stop state (for example an event's propagation flag).
+    /// The predicate is checked before each callback, including the first.
+    /// Returns the number of callbacks actually invoked. The existing priority
+    /// order, snapshot semantics and exception propagation remain unchanged.
+    size_t publishUntil(T event, bool delegate() stopRequested) {
+        enforce(stopRequested !is null, "Observer stop predicate required");
+        return deliver(event, stopRequested);
+    }
+
+    private size_t deliver(T event, bool delegate() stopRequested) {
         auto snapshot = subscribers.dup;
-        foreach (entry; snapshot) entry.handler(event);
+        size_t delivered;
+        foreach (entry; snapshot) {
+            if (stopRequested !is null && stopRequested()) break;
+            entry.handler(event);
+            ++delivered;
+        }
+        return delivered;
     }
     size_t count() const { return subscribers.length; }
     void clear() { subscribers = null; }
@@ -94,4 +114,52 @@ unittest {
     assert(snapshot == [1]);
     snapshotObserver.publish(0);
     assert(snapshot == [1, 2, 1]);
+}
+
+unittest {
+    import std.exception : assertThrown;
+    auto observer = new Observer!string;
+    string[] received;
+    bool stopped;
+    observer.subscribeWithPriority((string event) { received ~= "late:" ~ event; }, 20);
+    observer.subscribeWithPriority((string event) {
+        received ~= "first:" ~ event;
+        stopped = true;
+    }, -1);
+    observer.subscribeWithPriority((string event) { received ~= "second:" ~ event; }, -1);
+
+    assert(observer.publishUntil("001", () => stopped) == 1);
+    assert(received == ["first:001"]);
+    assert(observer.publishUntil("ignored", () => stopped) == 0);
+    assert(received.length == 1);
+    stopped = false;
+    assert(observer.publishUntil("550e8400-e29b-41d4-a716-446655440000", () => false) == 3);
+    assert(received[1] == "first:550e8400-e29b-41d4-a716-446655440000");
+    assert(received[2] == "second:550e8400-e29b-41d4-a716-446655440000");
+    assert(received[3] == "late:550e8400-e29b-41d4-a716-446655440000");
+    assertThrown(observer.publishUntil("invalid", null));
+    observer.publish("normal");
+    assert(received[$-3 .. $] == ["first:normal", "second:normal", "late:normal"]);
+}
+
+unittest {
+    auto observer = new Observer!ulong;
+    ulong[] received;
+    ulong second;
+    bool first = true;
+    observer.subscribe((ulong event) {
+        received ~= event;
+        if (first) {
+            first = false;
+            observer.unsubscribe(second);
+            observer.subscribeWithPriority((ulong next) { received ~= next + 100; }, -1);
+        }
+    });
+    second = observer.subscribe((ulong event) { received ~= event + 10; });
+    assert(observer.publishUntil(0, () => false) == 2);
+    assert(received == [0UL, 10UL]);
+    assert(observer.publishUntil(7, () => false) == 2);
+    assert(received == [0UL, 10UL, 107UL, 7UL]);
+    observer.clear();
+    assert(observer.publishUntil(0, () => false) == 0);
 }
