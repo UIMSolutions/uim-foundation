@@ -20,7 +20,8 @@ public:
 
     import uim.foundation.core.option : Option;
     import uim.foundation.core.result : Result;
-    import uim.foundation.core.validation : ValidationSeverity, ValidationIssue, ValidationResult;
+    import uim.foundation.core.validation : ValidationSeverity, ValidationIssue, ValidationResult,
+        unicodeScalarLength, textLengthBetween;
 
     import uim.foundation.core.errors : ErrorCode, ErrorCategory, ErrorContext, ErrorInfo, Outcome, tryValidationError;
 

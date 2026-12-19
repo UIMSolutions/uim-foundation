@@ -26,3 +26,5 @@ public import uim.foundation.collections.arrays.distinct : distinctStable, index
 public import uim.foundation.collections.maps.keys : selectKeys, omitKeys;
 public import uim.foundation.collections.counting : frequencies, duplicateCounts;
 public import uim.foundation.collections.grouping : groupCollect;
+
+public import uim.foundation.collections.cache : MemoryCache;

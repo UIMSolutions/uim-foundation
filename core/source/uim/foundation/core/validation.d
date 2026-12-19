@@ -71,3 +71,38 @@ struct ValidationResult {
     snapshot[1].severity = ValidationSeverity.warning;
     assert(!result.isValid);
 }
+
+
+/// Length of well-formed UTF-8 in Unicode scalar values, not bytes or grapheme clusters.
+/// Invalid UTF-8 throws UTFException; no trimming or normalization is performed.
+size_t unicodeScalarLength(string value) @safe {
+    import std.utf : validate, count;
+    validate(value);
+    return count(value);
+}
+
+/// Inclusive text length constraint. Reversed bounds are a configuration error.
+/// Spaces, combining marks, and embedded NUL are counted as individual scalars.
+bool textLengthBetween(string value, size_t minimum, size_t maximum) @safe {
+    import std.exception : enforce;
+    enforce(minimum <= maximum, "Invalid text length bounds");
+    const length = unicodeScalarLength(value);
+    return length >= minimum && length <= maximum;
+}
+
+@safe unittest {
+    import std.exception : assertThrown;
+    import std.utf : UTFException;
+    assert(unicodeScalarLength("") == 0);
+    assert(textLengthBetween("", 0, 0));
+    assert(!textLengthBetween("", 1, 3));
+    assert(textLengthBetween("A B", 3, 3));
+    assert(textLengthBetween("\u00C4\u00F6", 2, 2));
+    assert(textLengthBetween("\U0001F600", 1, 1));
+    assert(unicodeScalarLength("e\u0301") == 2);
+    assert(unicodeScalarLength("a\0b") == 3);
+    assert(!textLengthBetween("abc", 0, 2));
+    assertThrown(textLengthBetween("abc", 3, 2));
+    assertThrown!UTFException(unicodeScalarLength("\xFF"));
+    assertThrown!UTFException(textLengthBetween("abc\xFF", 0, 1));
+}
