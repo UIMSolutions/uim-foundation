@@ -7,3 +7,8 @@ Build/test: dub build :numerics --compiler=ldc2; dub test :numerics --compiler=l
 See [Numerics and Types consolidation](../docs/architecture/numerics-types-consolidation-0.1.md).
 
 Checked linear algebra: vector dot/norm/normalization/cross product, rectangular matrix multiplication, matrix-vector multiplication, transpose, and a scaled-partial-pivot linear-system solver. See [linear algebra migration](../docs/architecture/uim-base-linear-algebra-migration.md) for checked failure contracts and numerical limitations.
+
+
+Checked descriptive statistics, paired covariance/correlation, simple OLS,
+percentiles and bounded golden-section minimization use portable native arrays
+and scalar delegates. See [migration and numerical contracts](../docs/architecture/uim-base-statistics-optimization-migration.md).
