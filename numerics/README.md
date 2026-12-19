@@ -5,3 +5,5 @@ Dependency-free checked numeric algorithms: normalization, mapping, fuzzy member
 Build/test: dub build :numerics --compiler=ldc2; dub test :numerics --compiler=ldc2.
 
 See [Numerics and Types consolidation](../docs/architecture/numerics-types-consolidation-0.1.md).
+
+Checked linear algebra: vector dot/norm/normalization/cross product, rectangular matrix multiplication, matrix-vector multiplication, transpose, and a scaled-partial-pivot linear-system solver. See [linear algebra migration](../docs/architecture/uim-base-linear-algebra-migration.md) for checked failure contracts and numerical limitations.
