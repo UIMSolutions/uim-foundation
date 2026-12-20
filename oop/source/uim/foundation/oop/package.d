@@ -10,3 +10,4 @@ public import uim.foundation.oop.command : Command, CommandQueue;
 public import uim.foundation.oop.chain : HandlerChain;
 public import uim.foundation.oop.statemachine : StateMachine;
 public import uim.foundation.oop.lifecycle : Lifecycle, LifecycleState;
+public import uim.foundation.oop.history : ReversibleAction, CommandHistory, snapshotAction;
