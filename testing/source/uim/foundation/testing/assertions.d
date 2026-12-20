@@ -44,9 +44,8 @@ void checkEntityUnchanged(T)(T before,T after,string file=__FILE__,size_t line=_
 }
 unittest{
     import std.exception : assertThrown;
-    import uim.foundation.types : Decimal;
+    import uim.foundation.types : Decimal,Identifier;
     import uim.foundation.emf : Entity,Identity,EntityMinimum;
-    import uim.foundation.core.datatypes.identifiers.typed : IntId;
     checkEqual(2,2);
     assertThrown!TestFailure(checkEqual(2,3));
     checkNear(0.1L+0.2L,0.3L,0.00001L);
@@ -65,9 +64,9 @@ unittest{
     @Entity("PositiveItem") struct PositiveItem{ @Identity @EntityMinimum(1) int id; }
     assertThrown!TestFailure(checkEntityValid(PositiveItem(0)));
     checkEntityValid(PositiveItem(1));
-    @Entity("TypedItem") struct TypedItem{ @Identity IntId!"Item" id; }
+    @Entity("TypedItem") struct TypedItem{ @Identity Identifier!"Item" id; }
     assertThrown!TestFailure(checkEntityValid(TypedItem.init));
-    checkEntityValid(TypedItem(IntId!"Item".fromValue(0)));
+    checkEntityValid(TypedItem(Identifier!"Item".generate()));
     checkEntityUnchanged(Item(0,"a"),Item(0,"a"));
     assertThrown!TestFailure(checkEntityUnchanged(Item(0,"a"),Item(1,"a")));
     checkEntityUnchanged(Item(1,"a"),Item(1,"a"));
