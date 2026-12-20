@@ -4,7 +4,7 @@ Experimental transport-neutral Entity Management Framework: explicit opt-in stru
 
 Build/test: `dub build :emf --compiler=ldc2`, `dub test :emf --compiler=ldc2`.
 
-Entity validation: explicit validateEntity, validateUpdate and validateWith; transport-neutral Entity* constraints, Foundation ValidationResult, exact numeric comparisons. See [validation specification](../docs/architecture/emf-validation-specification-0.1.md).
+Entity validation: explicit validateEntity, validateUpdate and validateWith; transport-neutral Entity* constraints, Foundation ValidationResult, exact numeric comparisons. Raw integer keys include zero; typed identifiers retain explicit assignment state. See [validation specification](../docs/architecture/emf-validation-specification-0.1.md) and [Base entity migration mapping](../docs/architecture/uim-base-entity-validation-migration.md).
 
 Relationships: typed identifier references, cardinality metadata, self-references and explicit registry validation. See [relationship specification](../docs/architecture/emf-relationships-specification-0.1.md).
 

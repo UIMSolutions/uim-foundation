@@ -43,9 +43,9 @@ ValidationResult validateEntity(T)(T value) if(is(T==struct)){
             auto field=__traits(getMember,value,name);
             alias F=typeof(field);
             static if(hasUDA!(member,Identity)){
-                static if(isIntegral!F&&!is(F==enum)){
-                    if(field==0)issue(report,name,"identity","Identity must be nonzero");
-                }else if(!assigned(field))issue(report,name,"identity","Identity must be assigned");
+                // Raw integral fields are always present, including zero.
+                // Typed identifiers distinguish a valid zero from unassigned.
+                if(!assigned(field))issue(report,name,"identity","Identity must be assigned");
             }else static if(hasUDA!(member,Required)){
                 if(!assigned(field))issue(report,name,"required","Required value missing");
             }
@@ -150,7 +150,11 @@ unittest{
     assert(validateWith!Material(m,[]).isValid);
     @Entity("Composite") struct Composite { @Identity int id; @Identity string site; @Required bool active; }
     assert(validateEntity(Composite(1,"A",false)).isValid);
-    assert(!validateEntity(Composite(0,"A",false)).isValid);
+    assert(validateEntity(Composite(0,"A",false)).isValid);
+    assert(validateEntity(Composite(-1,"A",false)).isValid);
+    assert(!validateEntity(Composite(0,"",false)).isValid);
+    assert(validateUpdate(Composite(0,"A",false),Composite(0,"A",true)).isValid);
+    assert(!validateUpdate(Composite(0,"A",false),Composite(1,"A",false)).isValid);
 }
 
 unittest {
@@ -186,4 +190,71 @@ unittest {
     assert(!validateEntity(TextModel(1, "\U0001F600")).isValid);
     assert(!validateEntity(TextModel(1, "abcd")).isValid);
     assertThrown!UTFException(validateEntity(TextModel(1, "\xFF")));
+}
+
+
+unittest {
+    import uim.foundation.core.datatypes.identifiers.typed : IntId, UuidId, StringId;
+
+    @Entity("erp.RawSigned") struct RawSigned { @Identity long id; }
+    @Entity("erp.RawUnsigned") struct RawUnsigned { @Identity ulong id; }
+    @Entity("erp.RawText") struct RawText { @Identity string id; }
+    assert(validateEntity(RawSigned.init).isValid);
+    assert(validateEntity(RawSigned(long.min)).isValid);
+    assert(validateEntity(RawSigned(long.max)).isValid);
+    assert(validateEntity(RawUnsigned.init).isValid);
+    assert(validateEntity(RawUnsigned(ulong.max)).isValid);
+    assert(!validateEntity(RawText.init).isValid);
+    assert(validateEntity(RawText("000123")).isValid);
+    assert(!validateUpdate(RawText("000123"), RawText("123")).isValid);
+
+    @Entity("erp.Assigned") struct Assigned {
+        @Identity IntId!"Record" id;
+        @Identity StringId!"Material" material;
+        @Identity UuidId!"Document" document;
+    }
+    Assigned record;
+    assert(!validateEntity(record).isValid);
+    record.id=IntId!"Record".fromValue(0);
+    record.material=StringId!"Material".fromValue("000123");
+    assert(!validateEntity(record).isValid); // UUID still unassigned.
+    record.document=UuidId!"Document".parse("12345678-1234-1234-1234-123456789abc");
+    assert(validateEntity(record).isValid);
+    auto changed=record;
+    changed.id=IntId!"Record".init;
+    assert(!validateEntity(changed).isValid);
+    assert(!validateUpdate(record,changed).isValid);
+    assert(validateUpdate(record,record).isValid);
+
+    // Explicit domain constraints remain authoritative.
+    @Entity("erp.PositiveKey") struct PositiveKey {
+        @Identity @EntityMinimum(1) long id;
+    }
+    @Entity("erp.NonNegativeKey") struct NonNegativeKey {
+        @Identity @EntityNonNegative long id;
+    }
+    assert(!validateEntity(PositiveKey(0)).isValid);
+    assert(!validateEntity(PositiveKey(-1)).isValid);
+    assert(validateEntity(PositiveKey(1)).isValid);
+    assert(validateEntity(NonNegativeKey(0)).isValid);
+    assert(!validateEntity(NonNegativeKey(-1)).isValid);
+}
+
+unittest {
+    // Replace Base Required/MinLength/MaxLength/Pattern rules on typed
+    // fields: reuse EMF constraints and Phobos for a model-local pattern.
+    import std.regex : regex, matchFirst;
+    @Entity("erp.MaterialCode") struct MaterialCode {
+        @Identity int id;
+        @Required @EntityMinLength(3) @EntityMaxLength(12) string code;
+    }
+    EntityValidator!MaterialCode codePattern =
+        (ref const MaterialCode item,ref ValidationResult report) {
+            if(matchFirst(item.code,regex(r"^[A-Z][A-Z0-9]+$")).empty)
+                issue(report,"code","pattern","Invalid material code");
+        };
+    assert(validateWith(MaterialCode(0,"A001"),[codePattern]).isValid);
+    assert(!validateWith(MaterialCode(0,"a001"),[codePattern]).isValid);
+    assert(!validateWith(MaterialCode(0,"A"),[codePattern]).isValid);
+    assert(!validateWith(MaterialCode(0,""),[codePattern]).isValid);
 }
