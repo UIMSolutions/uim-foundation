@@ -11,6 +11,8 @@ import std.meta : allSatisfy;
 import std.exception : enforce;
 import std.conv : to;
 
+@safe:
+
 // Restrict composite keys to explicitly opted-in, flat value records.
 enum isKeyField(T) = is(T == string) || isIntegral!T || is(T == UUID);
 
