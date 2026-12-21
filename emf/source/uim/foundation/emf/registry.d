@@ -5,7 +5,7 @@ import uim.foundation.emf.metadata : EntityMetadata, describeEntity, validateMet
 import std.exception : enforce;
 import uim.foundation.emf.relationships : RelationshipKind;
 import uim.foundation.emf.metadata : FieldKind;
-import uim.foundation.errors : ValidationResult, ErrorInfo, ErrorCode, ErrorCategory;
+import uim.foundation.errors : ValidationResult;
 import std.algorithm : sort;
 /// Instance-owned registry. Copies field arrays on both ingress and egress.
 /// Configure before publication or synchronize externally.
@@ -40,7 +40,7 @@ final class ModelRegistry {
     ValidationResult validateRelationships(){
         ValidationResult report;
         void problem(string path,string code,string message){
-            report.add(path,ErrorInfo(ErrorCode(code),message,ErrorCategory.validation));
+            report.addError(code,path,message);
         }
         foreach(name;names()){
             auto model=models[name];

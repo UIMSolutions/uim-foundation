@@ -8,7 +8,7 @@ import std.utf : validate;
 import std.math : isFinite, trunc;
 import std.algorithm : canFind;
 import std.string : replace;
-import uim.foundation.errors : ValidationResult, ErrorInfo, ErrorCode, ErrorCategory;
+import uim.foundation.errors : ValidationResult;
 import uim.foundation.json.patch : jsonEqual;
 import uim.foundation.json.value : tryMember, requireString;
 
@@ -44,8 +44,7 @@ private string childPath(string path,string key) {
 }
 private void issue(ref ValidationResult report,string path,string keyword,size_t maxIssues) {
     enforce(report.issues().length<maxIssues,"Validation issue budget exceeded");
-    report.add(path,ErrorInfo(ErrorCode("json.schema."~keyword),
-        "JSON value violates "~keyword,ErrorCategory.validation));
+    report.addError("json.schema."~keyword,path,"JSON value violates "~keyword);
 }
 private enum supported = ["type","required","properties","additionalProperties","items",
     "minLength","maxLength","minItems","maxItems","minProperties","maxProperties",
