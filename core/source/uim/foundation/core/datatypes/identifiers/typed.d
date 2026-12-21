@@ -201,18 +201,31 @@ unittest {
     assert(index.length == 2 && index[a] == 2 && index[c] == 3);
 }
 
-auto toStringId(string Tag)(string value) => StringId!Tag.fromValue(v);
+/// Convert a single business text ID without numeric coercion.
+StringId!Tag toStringId(string Tag)(string value) {
+    return StringId!Tag.fromValue(value);
+}
 ///
 unittest {
     auto id = toStringId!"Material"("000456");
     assert(id.value == "000456");
 }
 
-auto toStringId(string Tag)(string[] values) => values.map!toStringId.array;
+/// Convert business text IDs in input order using the same invariant.
+StringId!Tag[] toStringId(string Tag)(string[] values) {
+    import std.algorithm : map;
+    import std.array : array;
+    return values.map!(value => toStringId!Tag(value)).array;
+}
 ///
 unittest {
     auto ids = toStringId!"Material"(["000123", "000456"]);
     assert(ids.length == 2 && ids[0].value == "000123" && ids[1].value == "000456");
+    import std.exception : assertThrown;
+    assert(toStringId!"Material"(cast(string[]) null).length == 0);
+    assertThrown(toStringId!"Material"(""));
+    assertThrown(toStringId!"Material"(["000123", ""]));
+    static assert(is(typeof(ids) == StringId!"Material"[]));
 }
 
 unittest {
