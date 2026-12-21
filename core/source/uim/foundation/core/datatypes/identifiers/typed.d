@@ -32,18 +32,8 @@ private template isCompositeKey(T) {
                 enum tag = Tag;
                 alias Representation = T;
 
-                this() {
-                    assigned = false;
-                }
-
                 this(T initValue) {
                     this.value(initValue);
-                }
-
-                static TypedIdentifier init() {
-                    TypedIdentifier result;
-                    result.assigned = false;
-                    return result;
                 }
 
                 static TypedIdentifier fromValue(T value) {
@@ -81,6 +71,7 @@ private template isCompositeKey(T) {
                 }
 
                 static if (!isCompositeKey!T) {
+                    // Only provide string conversion for simple value types. Composite keys must be handled explicitly.
                     static TypedIdentifier parse(string text) {
                         static if (is(T == UUID))
                             return fromValue(UUID(text));
