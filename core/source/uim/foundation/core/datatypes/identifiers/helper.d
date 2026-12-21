@@ -4,12 +4,10 @@ module uim.foundation.core.datatypes.identifiers.helper;
 
 import std.uuid : UUID;
 import std.string : strip;
-import std.array : replace;
-import uim.foundation.core.datatypes.uuids.uuid : isNilUuid;
+import uim.foundation.core.datatypes.uuids.uuid : generateUuid, compactUuid;
 import std.traits : isIntegral, Fields;
 import std.meta : allSatisfy;
 import std.exception : enforce;
-import std.conv : to;
 
 @safe:
 
@@ -31,11 +29,11 @@ template isCompositeKey(T) {
 enum size_t maxIdLength = 64;
 
 /// A new identifier for server generated resources: 16 lowercase hex
-/// characters (short enough for URLs, logs and keys).
-string newResourceId() @trusted {
-  import std.uuid : randomUUID;
-
-  return randomUUID().toString.replace("-", "")[0 .. 16];
+/// characters (short enough for URLs, logs and keys). Preserves the legacy
+/// truncated UUID format; it is not a full UUID, a uniqueness guarantee or
+/// an authentication token.
+string newResourceId() @safe {
+  return compactUuid(generateUuid())[0 .. 16];
 }
 
 /// [A-Za-z0-9] followed by up to 63 of [A-Za-z0-9._-].
@@ -66,17 +64,32 @@ string idOrNew(string requested, string field = "id") {
   return id;
 }
 
+unittest {
+  import std.exception : assertThrown;
 
-// unittest {
-//   auto a = newResourceId();
-//   assert(a.length == 16 && a != newResourceId());
-//   assert(BrokerServiceId("a").value == "a" && EventQueueId.init.isNull);
-//   assert(TenantId("t") == TenantId("t") && TenantId("t") != TenantId("u"));
-//   bool[TenantId] set;
-//   set[TenantId("t")] = true;
-//   assert(TenantId("t") in set);
-//   assert(isValidId("orders") && isValidId("v1.2_a") && !isValidId("-a") && !isValidId("a b") && !isValidId(""));
-//   assert(idOrNew("").length == 16 && idOrNew("my-id") == "my-id");
-//   assert(failsWith(EventMeshErrorKind.invalid, () { idOrNew("a/b"); }));
-// }
-// 
+  enum maxLengthId = "abcdefgh" ~ "abcdefgh" ~ "abcdefgh" ~ "abcdefgh" ~
+                     "abcdefgh" ~ "abcdefgh" ~ "abcdefgh" ~ "abcdefgh";
+  static assert(maxLengthId.length == maxIdLength);
+  assert(isValidId("A"));
+  assert(isValidId("0"));
+  assert(isValidId("000123"));
+  assert(isValidId("v1.2_a-0"));
+  assert(isValidId(maxLengthId));
+  assert(!isValidId(maxLengthId ~ "x"));
+  foreach (invalid; ["", "-a", ".a", "_a", "a b", "a/b", "a\t", "ä"]) {
+    assert(!isValidId(invalid));
+    assertThrown(requireId(invalid, "resource"));
+  }
+
+  assert(idOrNew("000123") == "000123");
+  assert(idOrNew("  my-id  ") == "my-id");
+  assertThrown(idOrNew("a/b"));
+
+  // No probabilistic uniqueness assertion: only the documented wire format.
+  foreach (generated; [newResourceId(), idOrNew(""), idOrNew(" \t ")]) {
+    assert(generated.length == 16);
+    assert(isValidId(generated));
+    foreach (c; generated)
+      assert((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
+  }
+}

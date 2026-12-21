@@ -70,3 +70,9 @@ PR #67 restores source-level forwarding modules after the relocation into core:
 The core public package exports the typed identifier aliases and typed generators. The root convenience package retains the legacy textual Id and UUID generator exports; the types package retains Identifier.
 
 Foundation CI (DMD, LDC and architecture) and documentation succeeded for merge commit 18c416ec05e2a773bf5af3b1cc98e59dd1e175f2. Consumer-side tests verify that forwarding and canonical imports resolve to the same current types and that the legacy migration bridges preserve values. These tests do not establish ABI compatibility across releases. Fully qualified template names can change when declarations move, so persisted EMF metadata, reflection identifiers and binaries need separate migration validation. Private ERP and other downstream builds remain separate gates. No legacy API removal is authorized by the Foundation CI result alone.
+
+## Resource identifier helper — 2026-12-21
+
+`newResourceId` uses the canonical Phobos-backed `generateUuid` and `compactUuid` functions. Its existing 16 lowercase hex character wire format is unchanged (a truncated UUID, not a full UUID, guaranteed unique identifier or authentication token). `idOrNew` trims requested resource IDs and preserves their text, including leading zeroes; this resource-specific ASCII validation is not a general rule for `StringId`, numeric IDs or composite keys. Explicit boundary tests cover the 64-character maximum, leading character constraints, invalid input, whitespace and generated format. No compatibility alias is removed.
+
+For this consolidation the owner excluded `documenter`, `sueelx` and `neko-erp`; the historical ERP gate above is superseded for the current scope by [Framework PR #42](https://github.com/UIMSolutions/uim-framework/pull/42). Applicable public Foundation and Framework tests remain mandatory. No private consumer compatibility is claimed.
