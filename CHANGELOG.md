@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.2.0 (planned; published candidate v0.2.0-rc.1)
+## 0.2.0 (published 2026-12-21)
 
-Candidate changes since published v0.1.1, based on the [55-commit comparison](https://github.com/UIMSolutions/uim-foundation/compare/v0.1.1...v0.2.0-rc.1). Stable 0.2.0 remains gated by the [release checklist](docs/release-0.2.0.md).
+Changes since published v0.1.1, based on the [55-commit candidate comparison](https://github.com/UIMSolutions/uim-foundation/compare/v0.1.1...v0.2.0-rc.1). [Stable v0.2.0](https://github.com/UIMSolutions/uim-foundation/releases/tag/v0.2.0) differs from its validated candidate only in five Markdown files. See the [release record](docs/release-0.2.0.md) for exact revisions and CI evidence.
 
 ### Added and consolidated
 

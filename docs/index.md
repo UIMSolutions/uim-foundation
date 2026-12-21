@@ -1,6 +1,6 @@
 # UIM Foundation
 
-Portable D libraries. Experimental 0.x APIs; v0.2.0-rc.1 is published, stable v0.2.0 is pending.
+Portable D libraries. Experimental 0.x APIs; [v0.2.0](https://github.com/UIMSolutions/uim-foundation/releases/tag/v0.2.0) is published and available in the [DUB registry](https://code.dlang.org/packages/uim-foundation).
 
 ## Packages
 
@@ -25,7 +25,7 @@ Portable D libraries. Experimental 0.x APIs; v0.2.0-rc.1 is published, stable v0
 
 - [Reference architecture](architecture/reference-architecture.md)
 - [Compatibility policy](compatibility.md)
-- [Current release checklist](release-0.2.0.md)
+- [Current release record](release-0.2.0.md)
 - [Historical 0.1.0 checklist](release-0.1.0.md)
 - [Changelog](../CHANGELOG.md)
 
