@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.identifier_compatibility_tests;
 
 // Check public entry points from a consumer outside the core and types modules.

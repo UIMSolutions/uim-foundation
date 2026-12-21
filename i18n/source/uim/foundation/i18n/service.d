@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.i18n.service;
 import uim.foundation.i18n.locale : Locale;
 import uim.foundation.i18n.catalog : TranslationCatalog;

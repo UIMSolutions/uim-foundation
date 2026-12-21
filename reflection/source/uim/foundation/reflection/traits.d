@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.reflection.traits;
 import std.traits : isCallable, Unqual, isInstanceOf;
 import std.typecons : Nullable;

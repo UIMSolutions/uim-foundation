@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.xml.namespaces;
 import uim.foundation.xml.model;
 import std.exception : enforce;

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.numerics.tolerance;
 import std.math : isFinite, abs;
 

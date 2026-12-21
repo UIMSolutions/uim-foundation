@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.reflection.members;
 import std.traits : FieldNameTuple, Fields, Unqual;
 import uim.foundation.reflection.attributes : hasUDA;

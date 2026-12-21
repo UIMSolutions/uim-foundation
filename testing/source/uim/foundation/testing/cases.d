@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.testing.cases;
 import uim.foundation.testing.assertions : check,TestFailure;
 struct TestCase(T){string name;T input;}

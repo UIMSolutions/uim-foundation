@@ -1,10 +1,6 @@
 // Copyright (c) 2018-2026 Ozan Nurettin Süel (UI Manufaktur).
 // SPDX-License-Identifier: Apache-2.0
-/****************************************************************************************************************
-* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*) 
-* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file. 
-* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-*****************************************************************************************************************/
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.collections.counting;
 
 /// Total occurrences per key, including singletons. Empty input yields an

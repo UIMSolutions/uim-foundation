@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.core.datatypes.identifiers.identifier;
+
 import std.uuid : UUID;
 import uim.foundation.core.datatypes.uuids.uuid : generateUuid, isNilUuid;
 import std.exception : enforce;

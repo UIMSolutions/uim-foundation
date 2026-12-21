@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.json.mapping;
 import std.json : JSONValue, JSONType;
 import std.traits : isIntegral, isDynamicArray, isAssociativeArray, KeyType, ValueType, isFloatingPoint, isInstanceOf;

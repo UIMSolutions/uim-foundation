@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.xml.serializer;
 import uim.foundation.xml.model;
 import uim.foundation.xml.parser : checkCharacters,checkName;

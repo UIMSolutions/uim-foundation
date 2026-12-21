@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.xml.mapping;
 import std.traits : isIntegral, isDynamicArray, isInstanceOf, EnumMembers;
 import std.conv : to;

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
 module uim.foundation.yaml.parser;
 import uim.foundation.json : JSONValue, JSONType, parseDocument;
 import std.exception : enforce;
