@@ -38,6 +38,8 @@ jobs:
           dub test :json --compiler="$DC"
           dub build :xml --compiler="$DC"
           dub test :xml --compiler="$DC"
+          dub build :plist --compiler="$DC"
+          dub test :plist --compiler="$DC"
           dub build :yaml --compiler="$DC"
           dub test :yaml --compiler="$DC"
           dub build :ini --compiler="$DC"

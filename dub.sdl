@@ -51,3 +51,6 @@ subPackage "strings"
 
 dependency ":testing" version="*"
 subPackage "testing"
+
+dependency ":plist" version="*"
+subPackage "plist"
