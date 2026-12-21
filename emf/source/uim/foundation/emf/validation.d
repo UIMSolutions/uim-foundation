@@ -7,14 +7,14 @@ import uim.foundation.emf.constraints;
 import uim.foundation.reflection : fieldNames, hasUDA, attributesOf;
 import uim.foundation.types : Identifier, FixedDecimal, Quantity;
 import uim.foundation.core.datatypes.identifiers.typed : TypedIdentifier;
-import uim.foundation.errors : ValidationResult, ErrorInfo, ErrorCode, ErrorCategory;
+import uim.foundation.errors : ValidationResult;
 import std.traits : isIntegral, isDynamicArray, isAssociativeArray, isInstanceOf;
 import std.bigint : BigInt;
 import uim.foundation.core.validation : unicodeScalarLength;
 import std.exception : enforce;
 
 private void issue(ref ValidationResult report,string path,string code,string message){
-    report.add(path,ErrorInfo(ErrorCode("emf."~code),message,ErrorCategory.validation));
+    report.addError("emf."~code,path,message);
 }
 private bool assigned(T)(T value){
     static if(isInstanceOf!(Identifier,T)||isInstanceOf!(TypedIdentifier,T))return value.isAssigned;
