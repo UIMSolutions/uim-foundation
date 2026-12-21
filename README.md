@@ -6,7 +6,7 @@ Portable, modular and reusable libraries for D. Foundation is independent of UIM
 
 ## Status
 
-Version 0.1.0 release candidate. Experimental 0.x APIs; registry publication and release tag are separate release steps.
+Experimental 0.x APIs. The latest published non-prerelease is [v0.1.1](https://github.com/UIMSolutions/uim-foundation/releases/tag/v0.1.1); [v0.2.0-rc.1](https://github.com/UIMSolutions/uim-foundation/releases/tag/v0.2.0-rc.1) is the consolidated release candidate, available in the [DUB registry](https://code.dlang.org/packages/uim-foundation). Stable v0.2.0 is not yet approved or published. See the [release checklist](docs/release-0.2.0.md).
 
 ## Build and test
 
@@ -28,6 +28,8 @@ The core exports versioning, clock contracts, typed identifiers, UUID generation
 import uim.foundation : foundationVersion;
 assert(foundationVersion.major == 0);
 ```
+
+`foundationVersion` identifies the architecture baseline (0.1.0), not the DUB package version. Use the resolved DUB dependency graph for package version verification.
 
 See [Reference Architecture 0.1](docs/architecture/reference-architecture.md), [migration plan](docs/architecture/migration.md) and [contribution rules](CONTRIBUTING.md).
 
@@ -52,4 +54,4 @@ See [Reference Architecture 0.1](docs/architecture/reference-architecture.md), [
 
 ## Documentation and releases
 
-See [documentation index](docs/index.md), [changelog](CHANGELOG.md), [compatibility policy](docs/compatibility.md), and [release checklist](docs/release-0.1.0.md).
+See [documentation index](docs/index.md), [changelog](CHANGELOG.md), [compatibility policy](docs/compatibility.md), and [current release checklist](docs/release-0.2.0.md).

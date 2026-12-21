@@ -1,6 +1,6 @@
-# UIM Foundation 0.1.0
+# UIM Foundation
 
-Portable D libraries. Experimental release candidate.
+Portable D libraries. Experimental 0.x APIs; v0.2.0-rc.1 is published, stable v0.2.0 is pending.
 
 ## Packages
 
@@ -16,6 +16,7 @@ Portable D libraries. Experimental release candidate.
 - [xml](../xml/README.md)
 - [yaml](../yaml/README.md)
 - [ini](../ini/README.md)
+- [plist](../plist/README.md)
 - [i18n](../i18n/README.md)
 - [emf](../emf/README.md)
 - [testing](../testing/README.md)
@@ -24,7 +25,8 @@ Portable D libraries. Experimental release candidate.
 
 - [Reference architecture](architecture/reference-architecture.md)
 - [Compatibility policy](compatibility.md)
-- [Release checklist](release-0.1.0.md)
+- [Current release checklist](release-0.2.0.md)
+- [Historical 0.1.0 checklist](release-0.1.0.md)
 - [Changelog](../CHANGELOG.md)
 
 ## Specifications

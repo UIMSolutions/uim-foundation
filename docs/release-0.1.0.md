@@ -1,4 +1,6 @@
-# Release 0.1.0 checklist
+# Release 0.1.0 checklist (historical)
+
+The 0.1.0 release was [published on 2026-12-15](https://github.com/UIMSolutions/uim-foundation/releases/tag/v0.1.0). The checklist below is retained as historical planning evidence, not a current release status or proof that every historical gate was satisfied. For the next release see [0.2.0](release-0.2.0.md).
 
 - [x] Consolidation batches 1–39 implemented.
 - [x] Release candidate version constant 0.1.0.
