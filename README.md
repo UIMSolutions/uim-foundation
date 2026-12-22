@@ -3,7 +3,6 @@
 ![DUB Downloads](https://img.shields.io/dub/dm/uim-foundation) 
 ![DUB Score](https://img.shields.io/dub/score/uim-foundation)
 
-
 # UIM Foundation
 
 *The native foundation for modern D applications.*
