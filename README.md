@@ -1,4 +1,5 @@
-![DUB Downloads](https://img.shields.io/dub/:interval/uim-foundation)
+![DUB Downloads](https://img.shields.io/dub/dm/uim-foundation)
+
 # UIM Foundation
 
 *The native foundation for modern D applications.*
