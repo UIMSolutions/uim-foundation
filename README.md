@@ -1,4 +1,7 @@
-![DUB Downloads](https://img.shields.io/dub/dm/uim-foundation)
+![DUB License](https://img.shields.io/dub/l/uim-foundation)
+![DUB Downloads](https://img.shields.io/dub/dm/uim-foundation) 
+![DUB Score](https://img.shields.io/dub/score/uim-foundation)
+
 
 # UIM Foundation
 
