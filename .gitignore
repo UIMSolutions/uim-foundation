@@ -20,3 +20,20 @@ docs/
 # Code coverage
 *.lst
 .yamlink/
+dub.selections.json
+collections/dub.selections.json
+core/dub.selections.json
+emf/dub.selections.json
+errors/dub.selections.json
+i18n/dub.selections.json
+ini/dub.selections.json
+json/dub.selections.json
+numerics/dub.selections.json
+oop/dub.selections.json
+plist/dub.selections.json
+reflection/dub.selections.json
+strings/dub.selections.json
+testing/dub.selections.json
+types/dub.selections.json
+xml/dub.selections.json
+yaml/dub.selections.json
