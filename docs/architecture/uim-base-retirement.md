@@ -100,3 +100,60 @@ dispatch until tested. No new Framework pin in this PR.
 
 No deletion, new dependency on Base, or merger of an unvalidated candidate.
 Local DUB/LDC are unavailable in the preparation environment.
+
+## Checkpoint (2026-12-26)
+
+The original source tree remains `8ac97beb1ffd88886f2afb9b337d7cfd2685ac96`.
+Foundation main `9fa01d6529d700e43cf711de8f0483cee3488e57` has green CI and
+Documentation. Framework main `d89861329edd32429b147b5e5681d065f8ab0b73` has
+failed architecture/build/ecosystem workflows; an independent repair is
+underway ([PR #51](https://github.com/UIMSolutions/uim-framework/pull/51)).
+Prior Framework event/command/repository PR #37 and CSS PR #38 were merged on
+2026-12-21; GraphQL syntax PR #39 was closed without merge. Do not quietly
+reactivate the closed GraphQL proposal, change the existing Framework repair,
+or archive Base while gates remain open.
+
+Fresh exact-tree DUB manifest/selection screening (root and nested) found no
+exact `uim-base` reference in all 103 readable files across nine current scoped
+repositories. The old `uim` repository could not be retrieved, and the old Cloud
+PfM name redirects to its successor; the successor's manifests were also
+checked. This is not a scan of all external consumers, build scripts, imports,
+release tags or every repository owned by UIMSolutions.
+
+Further source dispositions:
+
+- Numerics: remaining adaptive Simpson and Romberg code is offered in this
+  Foundation candidate with checked budget/exhaustion contracts; see
+  [migration specification](uim-base-adaptive-integration-migration.md).
+  Forward and second differences and Monte Carlo remain separately pending.
+- Compilers: all seven tracked D files are empty package declarations or
+  import-only reexports. Retire this scaffolding; no compiler functionality to
+  copy into Developer Tools. Preserve history.
+- Formatters: all 13 tracked modules have corresponding Framework OOP paths.
+  The legacy default formatter is an identity function, interfaces and mixin
+  roles already exist. The old factory/directory/list/set/registry are generic
+  specializations; use the existing Foundation Registry and Framework
+  formatter/factory where needed, rather than revive an implicit registry.
+  No behavior-specific formatter implementation was found. Legacy class names
+  and tests are not promised source-compatible; verify actual consumers.
+- INI: existing strict Foundation model and codec have explicit grammar and
+  migration decisions; do not reinstate silent conversion defaults, malformed
+  line skipping or comment truncation. File I/O is caller/framework-owned.
+- HTML: Base actually includes a separate `htmls` area (71 source D files plus
+  an example and umbrella); its renderer and individual element behavior must
+  still be audited against Framework web/html. The prior review of the two
+  HTML-named error modules does not complete this separate area.
+- OData: dedicated vibe-odata owns the protocol. Its Query, typed client,
+  EDM-aware filter parser, entity key/store and generic HTTP client already
+  cover many Base roles; remaining client option forwarding and compatibility
+  need review in that repository, not a second engine in Framework.
+- BIM: 20 Base source modules in a standalone package, unregistered by the
+  root Base DUB manifest. It contains domain geometry/element/property models,
+  entwined with old UIMObject/JSON and UUID generation. Domain ownership and
+  model validation remain open; do not activate in the portable Foundation or
+  claim IFC compatibility. Preserve source/history until disposition.
+
+The migration is staged: the current branch contains changes only to
+Foundation numerics and documentation. No existing tests removed, no Base
+archive/deletion, no broad dependency/pin changes. The previous retirement
+tracker #83 is closed; the unresolved retirement gates above still apply.

@@ -7,7 +7,7 @@ public import uim.foundation.numerics.fuzzy : isMembership, tryComplement,
 public import uim.foundation.numerics.tolerance : validTolerance, approximatelyEqual;
 
 public import uim.foundation.numerics.integration : tryTrapezoid, trySimpson,
-    tryCentralDerivative;
+    tryCentralDerivative, tryAdaptiveSimpson, tryRomberg;
 public import uim.foundation.numerics.roots : tryBisection, tryNewton, trySecant;
 
 @safe unittest {
