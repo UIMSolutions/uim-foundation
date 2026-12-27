@@ -1,0 +1,80 @@
+name: Foundation published registry validation
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published Foundation version, without v
+        required: true
+      revision:
+        description: Expected immutable tag commit SHA
+        required: true
+permissions:
+  contents: read
+jobs:
+  registry-consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FOUNDATION_VERSION: ${{ inputs.version }}
+      FOUNDATION_SHA: ${{ inputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dlang-community/setup-dlang@4c99aa991ce7d19dd3064de0a4f2f6b2f152e2d7
+        with:
+          compiler: ldc-latest
+      - name: Verify published tag and registry revision
+        shell: bash
+        run: |
+          set -eu
+          [[ "$FOUNDATION_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+          [[ "$FOUNDATION_SHA" =~ ^[0-9a-f]{40}$ ]]
+          ref="refs/tags/v$FOUNDATION_VERSION"
+          refs=$(git ls-remote https://github.com/UIMSolutions/uim-foundation.git "$ref" "$ref^{}")
+          actual=$(printf '%s\n' "$refs" | awk -v ref="$ref" '$2 == ref {raw=$1} $2 == ref "^{}" {peeled=$1} END {print (peeled ? peeled : raw)}')
+          test "$actual" = "$FOUNDATION_SHA"
+          work=$(mktemp -d "$RUNNER_TEMP/foundation-registry.XXXXXX")
+          mkdir "$work/dub-home" "$work/source"
+          echo "REGISTRY_WORK=$work" >> "$GITHUB_ENV"
+          echo "DUB_HOME=$work/dub-home" >> "$GITHUB_ENV"
+          curl -fsSL --retry 2 --max-time 60 https://code.dlang.org/api/packages/uim-foundation/info > "$work/registry.json"
+          python3 - "$work/registry.json" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          versions = json.loads(Path(sys.argv[1]).read_text())["versions"]
+          matches = [v for v in versions if v["version"] == os.environ["FOUNDATION_VERSION"]]
+          assert len(matches) == 1, "Exact release missing or duplicated"
+          release = matches[0]
+          assert release["commitID"] == os.environ["FOUNDATION_SHA"]
+          expected = set("core collections reflection types errors oop json xml yaml ini i18n emf numerics strings testing plist".split())
+          entries = [p["name"] for p in release["subPackages"]]
+          assert len(entries) == len(expected) and set(entries) == expected, entries
+          PY
+      - name: Resolve registry-only aggregate and execute external consumer
+        shell: bash
+        run: |
+          set -eu
+          cp tests/registry/source/app.d "$REGISTRY_WORK/source/app.d"
+          cd "$REGISTRY_WORK"
+          cat > dub.sdl <<EOF
+          name "foundation-registry-030-consumer"
+          targetType "executable"
+          sourcePaths "source"
+          dependency "uim-foundation" version="==$FOUNDATION_VERSION"
+          EOF
+          dub describe --compiler="$DC" > resolved.json
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          packages = json.loads(Path("resolved.json").read_text())["packages"]
+          selected = [p for p in packages if p["name"] == "uim-foundation" or p["name"].startswith("uim-foundation:")]
+          expected = {"uim-foundation"} | {"uim-foundation:" + name for name in "core collections reflection types errors oop json xml yaml ini i18n emf numerics strings testing plist".split()}
+          names = {p["name"] for p in selected}
+          assert len(selected) == len(expected) and names == expected, names
+          assert all(p["version"] in (os.environ["FOUNDATION_VERSION"], "v" + os.environ["FOUNDATION_VERSION"]) for p in selected)
+          assert not any(p["name"] == "uim-framework" or p["name"].startswith("uim-framework:") for p in packages)
+          print("Verified", len(selected), "Foundation packages")
+          PY
+          dub run --compiler="$DC"
+          printf 'Verified Foundation %s (%s) registry-only consumer\n' "$FOUNDATION_VERSION" "$FOUNDATION_SHA" >> "$GITHUB_STEP_SUMMARY"

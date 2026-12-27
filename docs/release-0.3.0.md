@@ -22,3 +22,7 @@ The published baseline is [v0.2.0](https://github.com/UIMSolutions/uim-foundatio
 - [ ] Framework candidate adopts exact stable Foundation `0.3.0` only after registry indexing succeeds; complete DMD/LDC, architecture, public ecosystem, private ERP and downstream validation. Then prepare the next Framework release independently. No automatic downstream pin changes or publication.
 
 No certification, universal compatibility, legacy repository deletion or release publication is asserted by this record. Existing Foundation 0.2.0 and Framework 26.12.3 remain the published consumer baseline until a verified replacement is available.
+
+## Repeatable standalone registry gate
+
+The manual [Foundation published registry validation](../.github/workflows/foundation-release-registry.yml) accepts the exact published version and immutable SHA. It verifies tag and DUB metadata, all 16 registered subpackages, an isolated registry-only aggregate graph and executes a consumer importing the new numerics umbrella and existing identifier contracts. It changes no Framework or ERP pin. Run first for the indexed RC and then the stable release. This is separate from the Framework workflow tied to its approved production Foundation pin. It is not a successful registry validation until the actual run completes.
