@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (proposed; unpublished)
+
+- Numerics: add bounded `tryAdaptiveSimpson` and `tryRomberg` to the canonical integration module and numerics umbrella. Invalid input, nonfinite intermediate results and exhausted budgets return failure and NaN; callback exceptions propagate. These are heuristic floating-point estimates, not certified error bounds or exact decimal business arithmetic.
+- CI: guard explicit root and all 16 registered subpackage build/test commands, with five regression tests; preserve dual-compiler CI.
+- Documentation: record further UIM Base retirement dispositions and verified prior release evidence. No new runtime dependency, identifier representation or persistence migration.
+- See the [proposed release record](docs/release-0.3.0.md) for the exact validated baseline and outstanding gates. This is not a published release.
+
 ## 0.2.0 (published 2026-12-21)
 
 Changes since published v0.1.1, based on the [55-commit candidate comparison](https://github.com/UIMSolutions/uim-foundation/compare/v0.1.1...v0.2.0-rc.1). [Stable v0.2.0](https://github.com/UIMSolutions/uim-foundation/releases/tag/v0.2.0) differs from its validated candidate only in five Markdown files. See the [release record](docs/release-0.2.0.md) for exact revisions and CI evidence.
