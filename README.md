@@ -23,11 +23,11 @@ dub test --compiler=ldc2
 dub test --compiler=dmd
 ```
 
-DMD is a secondary compatibility target. See [CI](.github/workflows/ci.yml).
+DMD is a secondary compatibility target. See [CI](.github/workflows/ci.yml). Every registered DUB subpackage must have explicit standalone build and test commands in CI; the static coverage guard detects missing, stale or duplicate commands.
 
 ## Modules
 
-The core exports versioning, clock contracts, typed identifiers, UUID generation, enum-name parsing, optional values, typed results and structured validation. Additional packages: collections, numerics, strings, reflection, types, errors, oop, json, xml, plist, yaml, i18n, emf and testing. All remain experimental.
+The core exports versioning, clock contracts, typed identifiers, UUID generation, enum-name parsing, optional values, typed results and structured validation. Additional packages: collections, numerics, strings, reflection, types, errors, oop, json, xml, plist, yaml, ini, i18n, emf and testing. All remain experimental.
 
 ```d
 import uim.foundation : foundationVersion;
