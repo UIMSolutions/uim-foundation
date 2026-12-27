@@ -16,3 +16,7 @@ and scalar delegates. See [migration and numerical contracts](../docs/architectu
 Open scalar root finders Newton and secant also live in numerics.roots and
 require an explicit residual tolerance, step tolerance and bounded iteration
 budget. See [migration and contracts](../docs/architecture/uim-base-open-root-solvers-migration.md).
+
+Adaptive Simpson and Romberg integration use explicit absolute estimate tolerance,
+refinement bounds and callback-evaluation budgets. See [migration and numerical
+contracts](../docs/architecture/uim-base-adaptive-integration-migration.md).
