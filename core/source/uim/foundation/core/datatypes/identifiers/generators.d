@@ -9,33 +9,47 @@ import std.uuid : UUID;
 import std.traits : isIntegral;
 import std.conv : to;
 
+/// Creates assigned identifiers for a specific domain tag and representation.
 interface IIdentifierGenerator(string Tag, T) {
+    /// Creates and returns a new assigned identifier.
     TypedIdentifier!(Tag, T) newId();
 }
 
-/// Stateless UUID generator; not an authentication-token generator.
+/// Stateless UUID generator for a tagged domain.
+/// This is an identifier source, not an authentication-token generator.
 class TypedUuidGenerator(string Tag) : IIdentifierGenerator!(Tag, UUID) {
+    /// Generates a random, assigned UUID identifier.
     UuidId!Tag newId() {
         return UuidId!Tag.fromValue(generateUuid());
     }
 }
 
-/// Deterministic test double. Repeated calls intentionally return the same ID.
+/// Deterministic test double that returns the same assigned ID repeatedly.
 class FixedIdGenerator(string Tag, T) : IIdentifierGenerator!(Tag, T) {
     private TypedIdentifier!(Tag, T) fixed;
+
+    /// Constructs a fixed generator from an assigned identifier.
     this(TypedIdentifier!(Tag, T) value) {
         enforce(value.isAssigned, "Fixed identifier must be assigned");
         fixed = value;
     }
+
+    /// Returns the fixed identifier.
     TypedIdentifier!(Tag, T) newId() { return fixed; }
 }
 
-/// Process-local, single-owner sequence. No persistence or concurrency guarantees.
+/// Process-local, single-owner numeric sequence.
+/// No persistence or concurrency guarantees are provided.
 class SequenceGenerator(string Tag, T) : IIdentifierGenerator!(Tag, T)
 if (isIntegral!T) {
     private T next;
     private bool exhausted;
+
+    /// Starts the sequence at first.
     this(T first) { next = first; }
+
+    /// Returns the next assigned numeric identifier.
+    /// Throws when the representation's maximum value has already been used.
     TypedIdentifier!(Tag, T) newId() {
         enforce(!exhausted, "Identifier sequence exhausted");
         auto result = TypedIdentifier!(Tag, T).fromValue(next);
@@ -45,16 +59,21 @@ if (isIntegral!T) {
     }
 }
 
-/// Adds a literal prefix to an injected integer sequence. No padding or persistence.
+/// Adds a literal prefix to an injected integral sequence.
+/// No padding or persistence is provided.
 class PrefixedIdGenerator(string Tag, T) : IIdentifierGenerator!(Tag, string)
 if (isIntegral!T) {
     private string prefix;
     private IIdentifierGenerator!(Tag, T) source;
+
+    /// Constructs a prefixed generator backed by source.
     this(string prefix, IIdentifierGenerator!(Tag, T) source) {
         enforce(source !is null, "Identifier source required");
         this.prefix = prefix;
         this.source = source;
     }
+
+    /// Generates the source identifier and prepends the configured prefix.
     TypedIdentifier!(Tag, string) newId() {
         return TypedIdentifier!(Tag, string).fromValue(prefix ~ to!string(source.newId().value));
     }

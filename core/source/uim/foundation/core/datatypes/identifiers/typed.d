@@ -16,33 +16,42 @@ struct TypedIdentifier(string Tag, T)
         if (Tag.length > 0 && (is(T == UUID) || is(T == string) || isIntegral!T || isCompositeKey!T)) {
     private T stored;
     private bool assigned;
+
+    /// Domain name that is part of the identifier's type.
     enum tag = Tag;
+
+    /// Underlying key representation.
     alias Representation = T;
 
+    /// Constructs an assigned identifier from a representation value.
     this(T initValue) {
         this.value(initValue);
     }
 
+    /// Validates and constructs an assigned identifier.
     static TypedIdentifier fromValue(T value) {
         TypedIdentifier result;
         result.value(value);
         return result;
     }
 
+    /// Assigns a representation value to this identifier.
     void opAssign(T newValue) {
         value(newValue);
     }
 
+    /// True for the default-unassigned state or false for an assigned value.
     bool isNull() const {
         return stored == T.init && !assigned;
     }
 
+    /// True when this identifier has an assigned representation value.
     bool isAssigned() const @safe pure nothrow @nogc {
         return assigned;
     }
 
-    /// Apply the same invariant as fromValue before changing state.
-    /// Use the default-initialized type for an unassigned identifier.
+    /// Applies the same invariant as fromValue before changing state.
+    /// Assigning the default-initialized identifier clears assignment state.
     void value(T newValue) {
         static if (is(T == UUID))
             enforce(!isNilUuid(newValue), "Identifier cannot be nil");
@@ -52,13 +61,16 @@ struct TypedIdentifier(string Tag, T)
         assigned = true;
     }
 
+    /// Returns the assigned representation value.
+    /// Throws if this identifier is unassigned.
     T value() const {
         enforce(assigned, "Unassigned identifier");
         return stored;
     }
 
     static if (!isCompositeKey!T) {
-        // Only provide string conversion for simple value types. Composite keys must be handled explicitly.
+        /// Parses a wire or text representation into an assigned identifier.
+        /// Composite keys do not provide a generic parser.
         static TypedIdentifier parse(string text) {
             static if (is(T == UUID))
                 return fromValue(UUID(text));
@@ -68,6 +80,8 @@ struct TypedIdentifier(string Tag, T)
                 return fromValue(to!T(text));
         }
 
+        /// Converts this assigned identifier to text.
+        /// Composite keys do not provide a generic string representation.
         string toString() const {
             static if (is(T == UUID))
                 return value().toString();
