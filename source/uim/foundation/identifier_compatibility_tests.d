@@ -7,8 +7,8 @@ unittest {
     import coreApi = uim.foundation.core;
     import rootApi = uim.foundation;
     import textLegacy = uim.foundation.core.identifiers;
-    import textRelocated = uim.foundation.core.datatypes.identifiers.identifiers;
     import typedLegacy = uim.foundation.core.typedidentifier;
+    import textRelocated = uim.foundation.core.identifiers;
     import typedCanonical = uim.foundation.core.datatypes.identifiers.typed;
     import generatorLegacy = uim.foundation.core.identifiergenerators;
     import generatorCanonical = uim.foundation.core.datatypes.identifiers.generators;
