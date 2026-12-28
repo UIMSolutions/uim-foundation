@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.emf.relationships;
 /// Cardinality from the owning entity's perspective. No implicit loading.
 enum RelationshipKind { none, oneToOne, oneToMany, manyToOne, manyToMany, composition }

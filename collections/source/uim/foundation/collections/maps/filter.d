@@ -1,21 +1,25 @@
-/****************************************************************************************************************
-* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*) 
-* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file. 
-* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-*****************************************************************************************************************/
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.collections.maps.filter;
 
 import std.algorithm : canFind;
 import uim.foundation.collections.maps.keys : selectKeys;
-/// Return a shallow copy of matching entries. Iteration order is unspecified.
+
+/// Returns a shallow copy of entries matching predicate.
+/// Iteration order is unspecified.
 V[K] filterMap(K,V)(V[K] items, bool delegate(K,V) @safe predicate) {
     V[K] result;
     foreach (key,value; items) if (predicate(key,value)) result[key]=value;
     return result;
 }
+
+/// Returns a shallow copy containing only the requested existing keys.
+/// Missing and duplicate keys are ignored.
 V[K] filterKeys(K,V)(V[K] items, K[] keys) {
     return selectKeys(items,keys);
 }
+
+/// Returns a shallow copy containing entries whose values occur in values.
 V[K] filterValues(K,V)(V[K] items, V[] values) {
     return filterMap(items,(K key,V value) @safe => values.canFind(value));
 }

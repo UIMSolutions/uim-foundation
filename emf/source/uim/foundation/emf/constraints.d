@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.emf.constraints;
 struct EntityMinLength { size_t value; }
 struct EntityMaxLength { size_t value; }

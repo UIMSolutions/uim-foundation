@@ -1,20 +1,24 @@
-/****************************************************************************************************************
-* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*) 
-* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file. 
-* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-*****************************************************************************************************************/
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.collections.maps.every;
 
 /// Callback order is unspecified. Do not structurally mutate the input during iteration.
+/// Calls action once for every key-value pair.
 void every(K,V)(V[K] items,void delegate(K,V) @safe action) {
     foreach (key,value; items) action(key,value);
 }
+
+/// Calls action once for every value.
 void every(K,V)(V[K] items,void delegate(V) @safe action) {
     foreach (value; items) action(value);
 }
+
+/// Calls action once for every key.
 void everyKey(K,V)(V[K] items,void delegate(K) @safe action) {
     foreach (key,value; items) action(key);
 }
+
+/// Calls action once for every value.
 void everyValue(K,V)(V[K] items,void delegate(V) @safe action) {
     foreach (value; items) action(value);
 }

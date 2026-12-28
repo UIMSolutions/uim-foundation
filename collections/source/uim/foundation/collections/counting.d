@@ -1,6 +1,6 @@
 // Copyright (c) 2018-2026 Ozan Nurettin Süel (UI Manufaktur).
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.collections.counting;
 
 /// Total occurrences per key, including singletons. Empty input yields an

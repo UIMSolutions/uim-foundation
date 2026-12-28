@@ -1,35 +1,51 @@
-/****************************************************************************************************************
-* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*) 
-* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file. 
-* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-*****************************************************************************************************************/
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.collections.maps.has;
 
+/// True when key exists in items.
 bool hasKey(K,V)(V[K] items, K key) { return (key in items) !is null; }
+
+/// True when at least one map value equals search.
 bool hasValue(K,V)(V[K] items, V search) {
     foreach (value; items) if (value == search) return true;
     return false;
 }
+
+/// True when key exists and its value equals value.
 bool hasKeyValue(K,V)(V[K] items, K key, V value) {
     auto found = key in items;
     return found !is null && *found == value;
 }
+
+/// True only when every key exists.
+/// An empty key array always satisfies this check.
 bool hasAllKey(K,V)(V[K] items, K[] keys) {
     foreach (key; keys) if (!hasKey(items,key)) return false;
     return true;
 }
+
+/// True when at least one key exists.
+/// An empty key array never satisfies this check.
 bool hasAnyKey(K,V)(V[K] items, K[] keys) {
     foreach (key; keys) if (hasKey(items,key)) return true;
     return false;
 }
+
+/// True only when every value occurs in the map.
+/// An empty value array always satisfies this check.
 bool hasAllValue(K,V)(V[K] items, V[] values) {
     foreach (value; values) if (!hasValue(items,value)) return false;
     return true;
 }
+
+/// True when at least one value occurs in the map.
+/// An empty value array never satisfies this check.
 bool hasAnyValue(K,V)(V[K] items, V[] values) {
     foreach (value; values) if (hasValue(items,value)) return true;
     return false;
 }
+
+/// True when at least one key-value pair satisfies predicate.
 bool hasItem(K,V)(V[K] items, bool delegate(K,V) @safe predicate) {
     foreach (key,value; items) if (predicate(key,value)) return true;
     return false;

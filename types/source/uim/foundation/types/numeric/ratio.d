@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.types.numeric.ratio;
 import uim.foundation.types.numeric.decimal : FixedDecimal, RoundingMode;
 import std.exception : enforce;

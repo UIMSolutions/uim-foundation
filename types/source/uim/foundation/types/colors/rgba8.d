@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Derived from UIM Framework; see migration manifest.
-/****************************************************************************************************************
-* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*) 
-* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file. 
-* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-*****************************************************************************************************************/
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.types.colors.rgba8;
 
 import std.format : format;

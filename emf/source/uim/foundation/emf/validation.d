@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.emf.validation;
 import uim.foundation.emf.attributes : Entity, Identity, Required, ReadOnly, ModelIgnore;
 import uim.foundation.emf.metadata : describeEntity;

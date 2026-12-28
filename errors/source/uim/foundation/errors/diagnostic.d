@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.errors.diagnostic;
 import uim.foundation.errors.error : ErrorInfo;
 /// Internal diagnostics, kept separate from externally mapped errors.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.xml.xpath.parser;
 import uim.foundation.xml.xpath.ast;
 import uim.foundation.xml.parser : checkName;

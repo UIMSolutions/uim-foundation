@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Ozan NUrettin Süel
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
 module uim.foundation.testing.assertions;
 import std.math : isFinite;
 import uim.foundation.numerics : validTolerance, approximatelyEqual;
@@ -8,37 +8,51 @@ import uim.foundation.emf : validateEntity, ChangeTracker;
 
 /// Unlike language assert, this exception remains active in release builds.
 class TestFailure : Exception {
+    /// Constructs a test failure with source location metadata.
     this(string message,string file=__FILE__,size_t line=__LINE__){
         super(message,file,line);
     }
 }
+
+/// Throws TestFailure when condition is false.
 void check(bool condition,string message="Condition failed",string file=__FILE__,size_t line=__LINE__){
     if(!condition)throw new TestFailure(message,file,line);
 }
+
+/// Throws TestFailure when actual and expected are not equal.
 void checkEqual(T,U)(T actual,U expected,string message="Values differ",string file=__FILE__,size_t line=__LINE__){
     check(actual==expected,message,file,line);
 }
+
+/// Checks finite floating-point values using absolute and relative tolerances.
 void checkNear(real actual,real expected,real absoluteTolerance,real relativeTolerance=0,
     string message="Floating-point values differ",string file=__FILE__,size_t line=__LINE__){
     check(validTolerance(absoluteTolerance,relativeTolerance),"Invalid tolerance",file,line);
     check(isFinite(actual)&&isFinite(expected),"Nonfinite comparison input",file,line);
     check(approximatelyEqual(actual,expected,absoluteTolerance,relativeTolerance),message,file,line);
 }
+
+/// Checks two fixed-decimal values within a nonnegative decimal tolerance.
 void checkDecimal(uint Scale)(FixedDecimal!Scale actual,FixedDecimal!Scale expected,
     FixedDecimal!Scale tolerance=FixedDecimal!Scale.init,string message="Decimal values differ",
     string file=__FILE__,size_t line=__LINE__){
     check(tolerance.raw>=0,"Negative decimal tolerance",file,line);
     check(Tolerance!Scale(tolerance).contains(expected,actual),message,file,line);
 }
+
 /// Only expected exceptions are caught; unexpected exceptions and Errors propagate.
 E checkThrows(E,F)(F action,string message="Expected exception was not thrown",
     string file=__FILE__,size_t line=__LINE__) if(is(E:Exception)){
     try{action();}catch(E e){return e;}
     throw new TestFailure(message,file,line);
 }
+
+/// Throws TestFailure when the entity does not pass validation.
 void checkEntityValid(T)(T entity,string file=__FILE__,size_t line=__LINE__){
     check(validateEntity(entity).isValid,"Entity validation failed",file,line);
 }
+
+/// Throws TestFailure when a change tracker detects differences from before to after.
 void checkEntityUnchanged(T)(T before,T after,string file=__FILE__,size_t line=__LINE__){
     auto tracker=ChangeTracker!T(before);
     check(!tracker.detectChanges(after).hasChanges,"Entity fields differ",file,line);
