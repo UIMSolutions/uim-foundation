@@ -1,5 +1,6 @@
+// Copyright (c) 2018-2027 Ozan Nurettin Süel (UIMSOlutions).
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
+// SPDX-FileCopyrightText: 2027 Ozan Nurettin Süel
 module uim.foundation.json.mapping;
 import std.json : JSONValue, JSONType;
 import std.traits : isIntegral, isDynamicArray, isAssociativeArray, KeyType, ValueType, isFloatingPoint, isInstanceOf;

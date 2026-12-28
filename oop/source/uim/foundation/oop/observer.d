@@ -2,7 +2,7 @@
 // Priority and propagation semantics adapted from legacy uim.events.classes.events.manager and event.
 // Copyright © 2017-2024 Ozan Nurettin Süel (aka UIManufaktur).
 // One-shot listeners adapted from uim-base events/listener.d and dispatcher.d.
-// Copyright © 2018-2026 Ozan Nurettin Süel (aka UIManufaktur).
+// Copyright © 2018-2027 Ozan Nurettin Süel (aka UIManufaktur).
 module uim.foundation.oop.observer;
 import std.exception : enforce;
 

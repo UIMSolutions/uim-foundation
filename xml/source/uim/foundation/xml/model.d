@@ -1,5 +1,6 @@
+// Copyright (c) 2018-2027 Ozan Nurettin Süel (UIMSOlutions).
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
+// SPDX-FileCopyrightText: 2027 Ozan Nurettin Süel
 module uim.foundation.xml.model;
 /// Ordered mixed content. Exactly one of text or element is used per node.
 enum XmlContentKind { text, comment, cdata }

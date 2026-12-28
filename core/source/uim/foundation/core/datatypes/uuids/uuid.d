@@ -1,5 +1,6 @@
+// Copyright (c) 2018-2027 Ozan Nurettin Süel (UIMSOlutions).
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
+// SPDX-FileCopyrightText: 2027 Ozan Nurettin Süel
 module uim.foundation.core.datatypes.uuids.uuid;
 
 import std.uuid : UUID, randomUUID;
@@ -28,7 +29,7 @@ class UuidGenerator : IIdGenerator {
 }
 
 // Adapted from uim/core UUID validation and uim-framework UUID helpers.
-// Copyright (c) 2018-2026 Ozan Nurettin Süel (UI Manufaktur).
+// Copyright (c) 2018-2027 Ozan Nurettin Süel (UIMSOlutions).
 // SPDX-License-Identifier: Apache-2.0
 
 /// Check canonical UUID text (8-4-4-4-12 ASCII hex digits).
