@@ -16,3 +16,4 @@ public import uim.foundation.strings.startswith : allStartsWith, anyStartsWith;
 public import uim.foundation.strings.underscore : underscore;
 public import uim.foundation.strings.upper : upper;
 public import uim.foundation.strings.striptext : stripText, stripTextLeft, stripTextRight;
+public import uim.foundation.strings.keys : isRelativeAsciiKey;
