@@ -6,6 +6,7 @@ module uim.foundation.strings.underscore;
 import std.algorithm : map;
 import std.array : array, replace;
 import uim.foundation.strings.delimit : delimit;
+import uim.foundation.strings.naming : NameStyle, tryFormatName;
 
 @safe:
 
@@ -39,11 +40,16 @@ unittest {
       The converted text with underscores.
   */
 string underscore(string text) {
+  string formatted;
+  if (tryFormatName(text, NameStyle.snake, formatted))
+    return formatted;
   return delimit(replace(text, "-", "_"), "_");
 }
 ///
 unittest {
   assert(underscore("hello-world") == "hello_world");
   assert(underscore("foo bar") == "foo_bar");
+  assert(underscore("purchaseOrder") == "purchase_order");
+  assert(underscore("HTTPServer") == "http_server");
 }
 

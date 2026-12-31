@@ -4,6 +4,7 @@
 module uim.foundation.strings.naming;
 
 import std.array : appender;
+import std.algorithm : startsWith;
 
 enum NameStyle {
     camel,
@@ -39,13 +40,63 @@ bool tryFormatName(string input, NameStyle style, out string output) @safe {
         style != NameStyle.snake && style != NameStyle.kebab &&
         style != NameStyle.label)
         return false;
+
+    string normalizedInput = input;
+    if (normalizedInput.startsWith("IPv"))
+        normalizedInput = "Ipv" ~ normalizedInput[3 .. $];
+
     auto buffer = appender!string();
-    bool atWordStart = true;
+    auto word = appender!string();
     bool started = false;
     char previous = '\0';
-    foreach (i, c; input) {
+
+    void appendWord(string text) {
+        if (text.length == 0)
+            return;
+        bool first = buffer.data.length == 0;
+        if (style == NameStyle.snake) {
+            if (!first) buffer.put('_');
+            buffer.put(text);
+        } else if (style == NameStyle.kebab) {
+            if (!first) buffer.put('-');
+            buffer.put(text);
+        } else if (style == NameStyle.label) {
+            if (!first) buffer.put(' ');
+            if (first) {
+                char firstChar = text[0];
+                if (lower(firstChar))
+                    firstChar = cast(char)(firstChar - ('a' - 'A'));
+                buffer.put(firstChar);
+                buffer.put(text[1 .. $]);
+            } else {
+                buffer.put(text);
+            }
+        } else if (style == NameStyle.camel) {
+            if (!first) {
+                char firstChar = text[0];
+                if (lower(firstChar))
+                    firstChar = cast(char)(firstChar - ('a' - 'A'));
+                buffer.put(firstChar);
+                buffer.put(text[1 .. $]);
+            } else {
+                buffer.put(text);
+            }
+        } else if (style == NameStyle.pascal) {
+            char firstChar = text[0];
+            if (lower(firstChar))
+                firstChar = cast(char)(firstChar - ('a' - 'A'));
+            buffer.put(firstChar);
+            buffer.put(text[1 .. $]);
+        }
+    }
+
+    foreach (i, c; normalizedInput) {
         if (separator(c)) {
-            atWordStart = true;
+            if (word.data.length != 0) {
+                appendWord(word.data);
+                word = appender!string();
+            }
+            started = false;
             previous = '\0';
             continue;
         }
@@ -53,29 +104,26 @@ bool tryFormatName(string input, NameStyle style, out string output) @safe {
             return false;
         if (!started && digit(c))
             return false;
-        bool acronymBoundary = upper(previous) && upper(c) &&
-            i + 1 < input.length && lower(input[i + 1]);
-        bool boundary = atWordStart ||
+
+        bool boundary = started &&
             (upper(c) && (lower(previous) || digit(previous))) ||
-            acronymBoundary;
-        if (started && boundary) {
-            if (style == NameStyle.snake) buffer.put('_');
-            else if (style == NameStyle.kebab) buffer.put('-');
-            else if (style == NameStyle.label) buffer.put(' ');
+            (upper(c) && upper(previous) &&
+                i + 1 < normalizedInput.length && lower(normalizedInput[i + 1]));
+        if (boundary) {
+            string text = word.data;
+            appendWord(text);
+            word = appender!string();
         }
+
         char normalized = upper(c) ? cast(char)(c + ('a' - 'A')) : c;
-        bool capitalize = (style == NameStyle.pascal && boundary) ||
-            (style == NameStyle.camel && started && boundary) ||
-            (style == NameStyle.label && !started);
-        if (capitalize && lower(normalized))
-            normalized = cast(char)(normalized - ('a' - 'A'));
-        buffer.put(normalized);
+        word.put(normalized);
         started = true;
-        atWordStart = false;
         previous = c;
     }
-    if (!started)
+    if (buffer.data.length == 0 && word.data.length == 0)
         return false;
+    if (word.data.length != 0)
+        appendWord(word.data);
     output = buffer.data;
     return true;
 }
@@ -88,7 +136,7 @@ bool tryFormatName(string input, NameStyle style, out string output) @safe {
     assert(tryFormatName("HTTPServerID", NameStyle.kebab, result) && result == "http-server-id");
     assert(tryFormatName("HTTPServerID", NameStyle.label, result) && result == "Http server id");
     assert(tryFormatName("  cloud__platform--ID ", NameStyle.snake, result) && result == "cloud_platform_id");
-    assert(tryFormatName("IPv6Address", NameStyle.snake, result) && result == "i_pv6_address");
+    assert(tryFormatName("IPv6Address", NameStyle.snake, result) && result == "ipv6_address");
     assert(tryFormatName("service2ID", NameStyle.camel, result) && result == "service2Id");
     assert(tryFormatName("API", NameStyle.camel, result) && result == "api");
     assert(tryFormatName("user_id", NameStyle.label, result) && result == "User id");

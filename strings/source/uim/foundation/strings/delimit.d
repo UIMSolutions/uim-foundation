@@ -4,7 +4,7 @@
 module uim.foundation.strings.delimit;
 
 import std.algorithm : map;
-import std.array : array, replace;
+import std.array : array, appender;
 
 @safe:
 
@@ -40,13 +40,33 @@ unittest {
       The converted text with the specified delimiter.
   */
 string delimit(string text, string delimiter = "_") pure {
-  string result = replace(text, "-", delimiter);
-  result = replace(result, " ", delimiter);
-  return result;
+  if (delimiter.length == 0)
+    delimiter = "";
+
+  auto result = appender!string();
+  bool pending = false;
+  bool started = false;
+  foreach (c; text) {
+    if (c == '_' || c == '-' || c == ' ' || c == '\t' ||
+        c == '\r' || c == '\n') {
+      if (started)
+        pending = true;
+    } else {
+      if (pending) {
+        result.put(delimiter);
+        pending = false;
+      }
+      result.put(c);
+      started = true;
+    }
+  }
+  return result.data;
 }
 ///
 unittest {
   assert(delimit("hello-world", "_") == "hello_world");
   assert(delimit("foo bar", "-") == "foo-bar");
+  assert(delimit("  foo__bar  ", "_") == "foo_bar");
+  assert(delimit("hello\tworld", ".") == "hello.world");
 }
 

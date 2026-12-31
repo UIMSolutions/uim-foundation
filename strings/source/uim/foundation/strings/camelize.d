@@ -4,9 +4,10 @@
 module uim.foundation.strings.camelize;
 
 import std.algorithm : map;
-import std.array : split, join, array;
+import std.array : array, replace;
 import std.uni : toLower;
 import std.string : capitalize;
+import uim.foundation.strings.naming : NameStyle, tryFormatName;
 
 @safe:
 
@@ -42,30 +43,29 @@ unittest {
   *   The camelized text.
   */
 string camelize(string text, string delimiter = "_") {
-  // Handle empty string case
-  if (text.length == 0) { 
+  if (text.length == 0)
     return "";
-  }
 
-  // 1. Split the string by common delimiters
-  // Can be refined to handle multiple delimiters at once if needed
-  auto words = text.split!(c => c == '_' || c == '-' || c == ' ');
-  if (words.length == 0) {
+  string normalized = text;
+  if (delimiter.length != 0)
+    normalized = replace(normalized, delimiter, " ");
+
+  string formatted;
+  if (tryFormatName(normalized, NameStyle.camel, formatted))
+    return formatted;
+
+  // Preserve Unicode support for names outside the ASCII technical-name format.
+  if (normalized.length == 0)
     return "";
-  }
-
-  // 2. Start with the first word in lowercase
-  string part1  = words[0].toLower();
-
-  // 3. Capitalize subsequent words and append
-  string part2 = words.length > 1 ? words[1 .. $].map!(word => word.capitalize()).join("") : "";
-
-  return  part1 ~ part2;
+  return normalized.toLower().capitalize();
 }
 ///
 unittest {
   assert(camelize("hello_world", "_") == "helloWorld");
   assert(camelize("foo-bar", "-") == "fooBar");
   assert(camelize("multiple delimiters here", " ") == "multipleDelimitersHere");
+  assert(camelize("purchase.order.id", ".") == "purchaseOrderId");
+  assert(camelize("HTTPServer") == "httpServer");
+  assert(camelize("IPv6Address") == "ipv6Address");
 }
 

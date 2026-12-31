@@ -4,8 +4,9 @@
 module uim.foundation.strings.pascalize;
 
 import std.algorithm : map;
-import std.array : split, join, array;
+import std.array : array, replace;
 import std.string : capitalize;
+import uim.foundation.strings.naming : NameStyle, tryFormatName;
 
 @safe:
 
@@ -41,24 +42,26 @@ unittest {
   *   The pascalized text.
   */
 string pascalize(string text, string delimiter = "_") {
-  // Handle empty string case
-  if (text.length == 0) { 
+  if (text.length == 0)
     return "";
-  }
 
-  // 1. Split the string by common delimiters
-  // Can be refined to handle multiple delimiters at once if needed
-  auto words = text.split!(c => c == '_' || c == '-' || c == ' ');
-  if (words.length == 0) {
-    return "";
-  }
+  string normalized = text;
+  if (delimiter.length != 0)
+    normalized = replace(normalized, delimiter, " ");
 
-  return words.map!(word => word.capitalize()).join("");
+  string formatted;
+  if (tryFormatName(normalized, NameStyle.pascal, formatted))
+    return formatted;
+
+  return normalized.capitalize();
 }
 ///
 unittest {
   assert(pascalize("hello_world", "_") == "HelloWorld");
   assert(pascalize("foo-bar", "-") == "FooBar");
   assert(pascalize("multiple delimiters here", " ") == "MultipleDelimitersHere");
+  assert(pascalize("purchase.order.id", ".") == "PurchaseOrderId");
+  assert(pascalize("HTTPServer") == "HttpServer");
+  assert(pascalize("IPv6Address") == "Ipv6Address");
 }
 
